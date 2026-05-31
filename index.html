@@ -540,7 +540,7 @@ input[type=range]::-webkit-slider-thumb {
 }
 .setting-item:last-child { border:none; }
 .setting-item:active { background:var(--bg-card2); }
-.setting-icon { width:32px; height:32px; border-radius:var(--r-xs); display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.setting-icon { width:32px; height:32px; border-radius:var(--r-xs); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .setting-label { flex:1; font-size:14px; font-weight:500; }
 .setting-value { font-size:13px; color:var(--ink-3); }
 .setting-arrow { font-size:12px; color:var(--ink-4); }
@@ -601,7 +601,7 @@ input[type=range]::-webkit-slider-thumb {
   box-shadow: 0 1px 0 rgba(255,255,255,.08) inset;
 }
 .tab-icon-wrap { width:26px; height:26px; display:flex; align-items:center; justify-content:center; }
-.tab-icon-wrap svg { transition:stroke .18s; }
+.tab-icon-wrap svg { stroke:var(--ink-3); transition:stroke .18s; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .tab-label { font-size:10px; font-weight:500; color:var(--ink-3); }
 .tab-item.active .tab-label { color:var(--ink); font-weight:700; }
 .tab-item.active .tab-icon-wrap svg { stroke:var(--ink) !important; }
@@ -809,10 +809,11 @@ input[type=range]::-webkit-slider-thumb {
     font-size: 14px; font-weight: 500; color: var(--ink-2);
     margin-bottom: 2px;
   }
+  .sidebar-item svg { stroke:var(--ink-3); flex-shrink:0; }
   .sidebar-item:hover { background:var(--bg-card2); }
   .sidebar-item.active { background:var(--blue-dim); color:var(--blue); font-weight:600; }
-  .dark .sidebar-item.active { background:rgba(77,159,255,.12); }
-  .sidebar-item-icon { font-size:18px; flex-shrink:0; }
+  .sidebar-item.active svg { stroke:var(--blue); }
+  .dark .sidebar-item.active { background:rgba(91,142,240,.12); }
   .sidebar-add {
     margin: var(--s2); border-radius: var(--r-md);
     background: var(--blue); color: #fff; padding: 11px;
@@ -914,10 +915,18 @@ input[type=range]::-webkit-slider-thumb {
         Nexo
       </div>
     <nav class="sidebar-nav">
-      <div class="sidebar-item active" onclick="goTab('overview',this)"><span class="sidebar-item-icon">📊</span>總覽</div>
-      <div class="sidebar-item" onclick="goTab('detail',this)"><span class="sidebar-item-icon">📋</span>資產明細</div>
-      <div class="sidebar-item" onclick="goTab('records',this)"><span class="sidebar-item-icon">📅</span>歷史記錄</div>
-      <div class="sidebar-item" onclick="goTab('settings',this)"><span class="sidebar-item-icon">⚙️</span>設定</div>
+      <div class="sidebar-item active" onclick="goTab('overview',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        總覽</div>
+      <div class="sidebar-item" onclick="goTab('detail',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6" stroke-width="2"/><line x1="3" y1="12" x2="3.01" y2="12" stroke-width="2"/><line x1="3" y1="18" x2="3.01" y2="18" stroke-width="2"/></svg>
+        資產明細</div>
+      <div class="sidebar-item" onclick="goTab('records',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+        歷史記錄</div>
+      <div class="sidebar-item" onclick="goTab('settings',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        設定</div>
     </nav>
     <div class="sidebar-add" onclick="openAddSheet()">＋ 新增記錄</div>
   </div>
@@ -939,8 +948,8 @@ input[type=range]::-webkit-slider-thumb {
         </div>
       </div>
       <div class="topbar-right">
-        <div class="icon-btn" id="privBtn" onclick="togglePrivacy()" title="隱藏數字">👁</div>
-        <div class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</div>
+        <div class="icon-btn" id="privBtn" onclick="togglePrivacy()" title="隱藏數字"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="icon-btn" id="themeBtn" onclick="toggleTheme()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></div>
       </div>
     </header>
 
@@ -960,8 +969,8 @@ input[type=range]::-webkit-slider-thumb {
           <option value="JPY">JPY 日圓</option>
           <option value="EUR">EUR 歐元</option>
         </select>
-        <div class="icon-btn" id="privBtnD" onclick="togglePrivacy()">👁</div>
-        <div class="icon-btn" id="themeBtnD" onclick="toggleTheme()">🌙</div>
+        <div class="icon-btn" id="privBtnD" onclick="togglePrivacy()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="icon-btn" id="themeBtnD" onclick="toggleTheme()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></div>
       </div>
     </div>
 
@@ -1093,7 +1102,9 @@ input[type=range]::-webkit-slider-thumb {
         <div class="setting-group-title">顯示設定</div>
         <div class="setting-row">
           <div class="setting-item" onclick="toggleTheme()">
-            <div class="setting-icon" style="background:rgba(17,17,24,.08)">🌙</div>
+            <div class="setting-icon" style="background:var(--input-grad);box-shadow:var(--shadow-sm)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            </div>
             <div class="setting-label">深色模式</div>
             <div class="toggle" id="themeToggle"></div>
           </div>
@@ -1108,7 +1119,9 @@ input[type=range]::-webkit-slider-thumb {
             </div>
           </div>
           <div class="setting-item" onclick="togglePrivacy()">
-            <div class="setting-icon" style="background:rgba(251,191,36,.12)">👁</div>
+            <div class="setting-icon" style="background:var(--input-grad);box-shadow:var(--shadow-sm)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
             <div class="setting-label">數字隱藏模式</div>
             <div class="toggle" id="privToggle"></div>
           </div>
@@ -1135,7 +1148,9 @@ input[type=range]::-webkit-slider-thumb {
         <div class="setting-group-title">資料管理</div>
         <div class="setting-row">
           <div class="setting-item" onclick="openRulesSheet()">
-            <div class="setting-icon" style="background:rgba(124,58,237,.1)">⚙️</div>
+            <div class="setting-icon" style="background:var(--input-grad);box-shadow:var(--shadow-sm)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </div>
             <div class="setting-label">分類規則管理</div>
             <div class="setting-arrow">›</div>
           </div>
@@ -1164,22 +1179,32 @@ input[type=range]::-webkit-slider-thumb {
   <!-- Mobile Tab Bar -->
   <div class="tab-bar">
     <div class="tab-item active" id="tab-overview" onclick="goTab('overview',this)">
-      <div class="tab-icon">📊</div>
+      <div class="tab-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      </div>
       <div class="tab-label">總覽</div>
     </div>
     <div class="tab-item" id="tab-detail" onclick="goTab('detail',this)">
-      <div class="tab-icon">📋</div>
+      <div class="tab-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6" stroke-width="2"/><line x1="3" y1="12" x2="3.01" y2="12" stroke-width="2"/><line x1="3" y1="18" x2="3.01" y2="18" stroke-width="2"/></svg>
+      </div>
       <div class="tab-label">明細</div>
     </div>
     <div class="tab-add-wrap">
-      <div class="tab-add" onclick="openAddSheet()">＋</div>
+      <div class="tab-add" onclick="openAddSheet()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
     </div>
     <div class="tab-item" id="tab-records" onclick="goTab('records',this)">
-      <div class="tab-icon">📅</div>
+      <div class="tab-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><rect x="7" y="13" width="3" height="3" rx=".6"/><rect x="14" y="13" width="3" height="3" rx=".6"/></svg>
+      </div>
       <div class="tab-label">記錄</div>
     </div>
     <div class="tab-item" id="tab-settings" onclick="goTab('settings',this)">
-      <div class="tab-icon">⚙️</div>
+      <div class="tab-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </div>
       <div class="tab-label">設定</div>
     </div>
   </div>
@@ -2012,11 +2037,22 @@ function drawBarChart(){
     if(pts[pts.length-1]!==changes[changes.length-1].label.slice(0,7))pts[pts.length-1]=changes[changes.length-1].label.slice(0,7);
     xlabels.innerHTML=pts.map(l=>`<span>${l}</span>`).join('');
   }
-  // bar colors: up=red(TW), dn=green(TW)
-  const upC=darkMode?'rgba(248,113,113,.8)':'rgba(220,38,38,.75)';
-  const dnC=darkMode?'rgba(52,211,153,.8)':'rgba(22,163,74,.75)';
-  const colors=changes.map(c=>c.v>=0?upC:dnC);
-  bChart=new Chart(ctx,{type:'bar',data:{labels:changes.map(c=>c.label),datasets:[{data:changes.map(c=>Math.round(c.v/FX[curMode])),backgroundColor:colors,borderRadius:3,borderSkipped:false}]},
+  // bar colors with gradient: up=red(TW), dn=green(TW)
+  // Use canvas gradients for bevel-style bars
+  const upTop=darkMode?'rgba(240,90,90,.9)':'rgba(210,40,40,.85)';
+  const upBot=darkMode?'rgba(180,50,50,.4)':'rgba(170,20,20,.35)';
+  const dnTop=darkMode?'rgba(60,210,140,.85)':'rgba(18,150,70,.8)';
+  const dnBot=darkMode?'rgba(30,140,90,.35)':'rgba(10,110,50,.3)';
+  // Create gradient per bar
+  const chartH=64;
+  function makeGrad(isUp){
+    const g=ctx.getContext('2d').createLinearGradient(0,0,0,chartH);
+    g.addColorStop(0,isUp?upTop:dnTop);
+    g.addColorStop(1,isUp?upBot:dnBot);
+    return g;
+  }
+  const colors=changes.map(c=>makeGrad(c.v>=0));
+  bChart=new Chart(ctx,{type:'bar',data:{labels:changes.map(c=>c.label),datasets:[{data:changes.map(c=>Math.round(c.v/FX[curMode])),backgroundColor:colors,borderRadius:4,borderSkipped:false}]},
     options:{responsive:true,maintainAspectRatio:false,
     plugins:{legend:{display:false},tooltip:{backgroundColor:darkMode?'rgba(20,20,32,.95)':'rgba(255,255,255,.95)',titleColor:darkMode?'#f0f0f8':'#111118',bodyColor:darkMode?'#f0f0f8':'#111118',borderColor:darkMode?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)',borderWidth:1,padding:8,callbacks:{label:c=>{const v=Math.round(c.raw*FX[curMode]);return ' '+(v>=0?'+':'')+fmt(v);}}}},
     scales:{x:{display:false},y:{display:false}}}});
@@ -2515,7 +2551,9 @@ function applyTheme(){
   document.body.classList.toggle('dark',darkMode);
   document.getElementById('themeColor').content=darkMode?'#111116':'#eaeaf0';
   const th=document.getElementById('themeToggle');if(th)th.classList.toggle('on',darkMode);
-  ['themeBtn','themeBtnD'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=darkMode?'☀️':'🌙';});
+  const moonSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+  const sunSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  ['themeBtn','themeBtnD'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=darkMode?sunSvg:moonSvg;});
   if(tChart){tChart.options.scales.x.grid.color=gc();tChart.options.scales.y.grid.color=gc();tChart.options.scales.x.ticks.color=tc();tChart.options.scales.y.ticks.color=tc();tChart.update();}
 }
 function toggleTheme(){ darkMode=!darkMode; applyTheme(); if(currentData)renderAllPages(); }
@@ -2527,7 +2565,9 @@ function applyPrivacy(){
   document.querySelectorAll('.blurrable').forEach(el=>el.classList.toggle('blur',privMode));
   ['heroAmt','heroSub','trendBig','sumAssets','sumDebt'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('blur',privMode);});
   const pt=document.getElementById('privToggle');if(pt)pt.classList.toggle('on',privMode);
-  ['privBtn','privBtnD'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=privMode?'🙈':'👁';el.classList.toggle('active',privMode);}});
+  const eyeSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const eyeOffSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20C5 20 1 12 1 12a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  ['privBtn','privBtnD'].forEach(id=>{const el=document.getElementById(id);if(el){el.innerHTML=privMode?eyeOffSvg:eyeSvg;el.classList.toggle('active',privMode);}});
 }
 function togglePrivacy(){ privMode=!privMode; applyPrivacy(); }
 

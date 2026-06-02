@@ -431,12 +431,11 @@ input[type=range]::-webkit-slider-thumb {
 ════════════════════════════════ */
 .asset-list { background:var(--card-grad); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow-sm); margin-bottom:12px; }
 .asset-row {
-  padding: 12px var(--s2);
+  padding: 12px var(--s2) 12px 12px;
   display: flex; align-items: center; gap: 10px;
   border-bottom: 1px solid var(--sep);
   cursor: default;
   transition: background .15s;
-  overflow: hidden;
 }
 .asset-row:last-child { border:none; }
 .asset-row:active { background:var(--bg-card2); }
@@ -448,16 +447,17 @@ input[type=range]::-webkit-slider-thumb {
 .asset-info { flex:1; min-width:0; overflow:hidden; }
 .asset-name { font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .asset-sub { font-size:12px; color:var(--ink-3); margin-top:1px; }
-.asset-right { text-align:right; flex-shrink:0; max-width:48%; }
+.asset-right { text-align:right; flex-shrink:0; }
 .asset-val { font-size:14px; font-weight:700; transition:filter .3s; white-space:nowrap; }
 .asset-val.blur { filter:blur(6px); }
-.asset-chg { font-size:12px; font-weight:600; margin-top:1px; white-space:nowrap; }
+.asset-chg { font-size:12px; font-weight:600; margin-top:1px; white-space:nowrap; max-width:100%; }
 .asset-chg-pct { font-size:11px; opacity:.75; }
 .asset-expand {
-  width:20px; height:20px; flex-shrink:0;
+  width:16px; height:16px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
-  color:var(--ink-4); font-size:13px;
+  color:var(--ink-4); font-size:12px;
   transition:transform .22s;
+  margin-right:-2px;
 }
 .asset-row.expanded .asset-expand { transform:rotate(90deg); }
 
@@ -482,7 +482,7 @@ input[type=range]::-webkit-slider-thumb {
 .asset-row.drag-over { background:var(--blue-dim); }
 .sub-row.dragging { opacity:.35; }
 .sub-row.drag-over { background:var(--blue-dim); }
-.drag-handle { cursor:grab; color:var(--ink-4); font-size:13px; flex-shrink:0; padding:2px; }
+.drag-handle { cursor:grab; color:var(--ink-4); font-size:12px; flex-shrink:0; width:14px; opacity:.5; }
 
 /* Growth rank */
 .growth-row { display:flex; align-items:center; gap:var(--s1); padding:8px 0; border-bottom:1px solid var(--sep); }
@@ -1449,13 +1449,16 @@ const CAT_DEFS = {
 };
 // SVG icon paths for each category
 const CAT_SVG = {
-  '現金 ／ 存款': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="12" cy="14" r="2"/></svg>`,
-  '台股 ETF':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
-  '美股 ETF':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 010 20M2 12h20"/></svg>`,
-  '基金':         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>`,
-  '加密貨幣':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
-  '負債':         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`,
+  '現金 ／ 存款': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="12" cy="14" r="2"/></svg>`,
+  '台股 ETF':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+  '美股 ETF':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 010 20M2 12h20"/></svg>`,
+  '基金':         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>`,
+  '加密貨幣':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
+  '負債':         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`,
 };
+function catSvgColored(name, color){
+  return (CAT_SVG[name]||CAT_SVG['現金 ／ 存款']).replace('__COLOR__', color);
+}
 const CAT_HEX = {
   '現金 ／ 存款':'#2a7aaa','台股 ETF':'#4a8c5c','美股 ETF':'#5a50b0',
   '基金':'#b27e2a','加密貨幣':'#b86030','負債':'#b03030'
@@ -1766,7 +1769,7 @@ function renderOverviewPage(){
     catOrder.filter(c=>catT[c]>0||prevCT[c]>0).map(c=>{
       const chg=catT[c]-prevCT[c];
       const color=catColor(c);
-      const svgIcon=(CAT_SVG[c]||'').replace(/stroke="/g,'stroke="'+color+'"');
+      const svgIcon=catSvgColored(c,color);
       if(catT[c]===0&&prevCT[c]===0)return'';
       const chgHtml=prevRecord?`<div class="change-amt ${chg>=0?'up':'dn'}">${chg>=0?'+':''}${fmt(chg)}</div><div class="change-pct ${chg>=0?'up':'dn'}">${chg>=0?'+':''}${pct(chg,prevCT[c])}</div>`:`<div class="change-amt" style="color:var(--ink-3)">首筆</div>`;
       return`<div class="change-row">
@@ -1875,9 +1878,7 @@ function renderDetailPage(){
       </div>
       <div class="asset-expand">›</div>`    // Inject SVG icon after creating element
     const iconEl = tr.querySelector('.asset-icon');
-    if(iconEl && CAT_SVG[catName]){
-      iconEl.innerHTML = CAT_SVG[catName].replace('stroke-width', 'stroke="'+color+'" stroke-width');
-    }
+    if(iconEl){ iconEl.innerHTML = catSvgColored(catName, color); }
     tr.addEventListener('click',()=>toggleCatRow(tr,subs,color));
     tr.addEventListener('dragstart',onCatDragStart); tr.addEventListener('dragover',onCatDragOver); tr.addEventListener('drop',onCatDrop); tr.addEventListener('dragend',onDragEnd);
     al.appendChild(tr);
@@ -2239,7 +2240,7 @@ function renderParsed(){
   parsedItems.forEach((item,i)=>{
     const color=catColor(item.cat); const cd=CAT_DEFS[item.cat]||CAT_DEFS['現金 ／ 存款'];
     const div=document.createElement('div');div.className='pi';div.id=`pi${i}`;
-    const piSvg=(CAT_SVG[item.cat]||'').replace(/stroke-width/,'stroke="'+color+'" stroke-width');
+    const piSvg=catSvgColored(item.cat,color);
     div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${item.name}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur==='USD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt">$${item.amt.toLocaleString()}</div>`;
     list.appendChild(div);
   });

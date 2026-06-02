@@ -1766,7 +1766,7 @@ function renderOverviewPage(){
     catOrder.filter(c=>catT[c]>0||prevCT[c]>0).map(c=>{
       const chg=catT[c]-prevCT[c];
       const color=catColor(c);
-      const svgIcon=(CAT_SVG[c]||'').replace(/stroke="/g,`stroke="${color}"`);
+      const svgIcon=(CAT_SVG[c]||'').replace(/stroke="/g,'stroke="'+color+'"');
       if(catT[c]===0&&prevCT[c]===0)return'';
       const chgHtml=prevRecord?`<div class="change-amt ${chg>=0?'up':'dn'}">${chg>=0?'+':''}${fmt(chg)}</div><div class="change-pct ${chg>=0?'up':'dn'}">${chg>=0?'+':''}${pct(chg,prevCT[c])}</div>`:`<div class="change-amt" style="color:var(--ink-3)">首筆</div>`;
       return`<div class="change-row">
@@ -1864,7 +1864,7 @@ function renderDetailPage(){
     tr.draggable=true; tr.dataset.cat=catName;
     tr.innerHTML=`
       <div class="drag-handle" title="拖拉排序">⠿</div>
-      <div class="asset-icon" style="background:${color}18;box-shadow:0 1px 0 rgba(255,255,255,.6) inset">${(CAT_SVG[catName]||'').replace(/stroke="/g,\`stroke="\${color}\`)}</div>
+      <div class="asset-icon" style="background:${color}18;box-shadow:0 1px 0 rgba(255,255,255,.6) inset"></div>
       <div class="asset-info">
         <div class="asset-name">${catName}</div>
         <div class="asset-sub">${subs.length} 個項目 · ${pctS}%</div>
@@ -1873,7 +1873,11 @@ function renderDetailPage(){
         <div class="asset-val blurrable">${fmt(cur)}</div>
         <div class="asset-chg ${chg>=0?'up':'dn'}">${chg>=0?'▲':'▼'} ${fmt(Math.abs(chg))}${chgPct?` <span class="asset-chg-pct">(${chg>=0?'+':''}${chgPct}%)</span>`:''}</div>
       </div>
-      <div class="asset-expand">›</div>`;
+      <div class="asset-expand">›</div>`    // Inject SVG icon after creating element
+    const iconEl = tr.querySelector('.asset-icon');
+    if(iconEl && CAT_SVG[catName]){
+      iconEl.innerHTML = CAT_SVG[catName].replace('stroke-width', 'stroke="'+color+'" stroke-width');
+    }
     tr.addEventListener('click',()=>toggleCatRow(tr,subs,color));
     tr.addEventListener('dragstart',onCatDragStart); tr.addEventListener('dragover',onCatDragOver); tr.addEventListener('drop',onCatDrop); tr.addEventListener('dragend',onDragEnd);
     al.appendChild(tr);
@@ -2235,7 +2239,7 @@ function renderParsed(){
   parsedItems.forEach((item,i)=>{
     const color=catColor(item.cat); const cd=CAT_DEFS[item.cat]||CAT_DEFS['現金 ／ 存款'];
     const div=document.createElement('div');div.className='pi';div.id=`pi${i}`;
-    const piSvg=(CAT_SVG[item.cat]||'').replace(/stroke-width/,`stroke="${color}" stroke-width`);
+    const piSvg=(CAT_SVG[item.cat]||'').replace(/stroke-width/,'stroke="'+color+'" stroke-width');
     div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${item.name}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur==='USD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt">$${item.amt.toLocaleString()}</div>`;
     list.appendChild(div);
   });

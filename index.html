@@ -1212,6 +1212,10 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 .asset-expand { width: 12px; }
 .asset-row.dragging, .sub-row.dragging { opacity: 1; background: var(--bg-card2); box-shadow: 0 6px 20px rgba(0,0,0,.14); transform: scale(1.015); z-index: 2; transition: transform .15s, box-shadow .15s; }
 .asset-row.drag-over, .sub-row.drag-over { box-shadow: 0 -2px 0 var(--blue) inset; }
+
+/* V7：手機上主內容區撐滿螢幕寬度。#app 是橫向 flex，原本只有桌機版的 .main-wrap 設了 flex:1，
+   手機上主內容區只會縮成內容本身的寬度、貼在左邊，右邊就多出一塊空白 (2026-12) */
+.main-wrap { flex: 1 1 0%; min-width: 0; }
 </style>
 </head>
 <body>

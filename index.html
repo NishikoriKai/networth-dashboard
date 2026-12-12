@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" id="themeColor" content="#f2f2f5">
+<meta name="theme-color" id="themeColor" content="#f3f3f6">
 <title>Nexo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
@@ -884,155 +884,221 @@ input[type=range]::-webkit-slider-thumb {
 .load-txt { font-size:13px; color:var(--ink-3); }
 
 /* ════════════════════════════════
-   BEVEL REFRESH (2026-12)
-   柔和底色、平面白卡、圓體數字、環形量表、浮動膠囊導覽列
+   BEVEL REFRESH v2 (2026-12)
+   系統字＋圓體數字、頂部漸層光、玻璃量表、浮動玻璃導覽列、明細對齊
 ════════════════════════════════ */
 :root {
-  --bg:        #f2f2f5;
+  --bg:        #f3f3f6;
   --bg-card:   #ffffff;
-  --bg-card2:  #f5f5f8;
+  --bg-card2:  #f6f6f9;
   --bg-input:  #ececf1;
   --sep:       rgba(17,17,24,.06);
+  --ink:       #0f0f14;
+  --ink-2:     rgba(15,15,20,.58);
+  --ink-3:     rgba(15,15,20,.38);
+  --blue:      #5e5ce6;
+  --blue-dim:  rgba(94,92,230,.10);
+  --blue-glow: rgba(94,92,230,.25);
+  --purple:    #8b7bff;
   --card-grad: #ffffff;
   --input-grad:#ececf1;
-  --shadow-sm: 0 1px 2px rgba(17,17,24,.04), 0 6px 20px rgba(17,17,24,.045);
-  --shadow-md: 0 2px 6px rgba(17,17,24,.05), 0 12px 32px rgba(17,17,24,.07);
-  --r-md: 20px; --r-lg: 24px; --r-xl: 28px;
-  --num: ui-rounded, 'SF Pro Rounded', 'Inter', -apple-system, sans-serif;
-  --g-goal: #7b6cf6;
-  --g-debt: #f0883e;
-  --glow: rgba(255,150,120,.22);
-  --glow2: rgba(150,140,255,.18);
-  --tab-h: 96px;
+  --glass:     rgba(255,255,255,.62);
+  --glass-edge:rgba(255,255,255,.9);
+  --shadow-sm: 0 1px 2px rgba(15,15,20,.04), 0 8px 24px rgba(15,15,20,.05);
+  --shadow-md: 0 2px 6px rgba(15,15,20,.05), 0 16px 40px rgba(15,15,20,.08);
+  --r-sm: 14px; --r-md: 20px; --r-lg: 26px; --r-xl: 30px;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang TC', sans-serif;
+  --num: ui-rounded, 'SF Pro Rounded', -apple-system, 'Inter', sans-serif;
+  --mesh1: rgba(255,154,122,.42);
+  --mesh2: rgba(150,136,255,.40);
+  --mesh3: rgba(120,214,196,.30);
+  --tab-h: 100px;
 }
 .dark {
-  --bg:        #0b0b0d;
-  --bg-card:   #18181b;
-  --bg-card2:  #202024;
+  --bg:        #08080a;
+  --bg-card:   #161619;
+  --bg-card2:  #1e1e22;
   --bg-input:  #26262b;
-  --sep:       rgba(255,255,255,.06);
-  --card-grad: #18181b;
+  --sep:       rgba(255,255,255,.07);
+  --ink:       #f4f4f8;
+  --ink-2:     rgba(244,244,248,.6);
+  --ink-3:     rgba(244,244,248,.38);
+  --blue:      #7d7aff;
+  --blue-dim:  rgba(125,122,255,.16);
+  --blue-glow: rgba(125,122,255,.4);
+  --card-grad: #161619;
   --input-grad:#26262b;
+  --glass:     rgba(30,30,36,.55);
+  --glass-edge:rgba(255,255,255,.10);
   --shadow-sm: 0 0 0 .5px rgba(255,255,255,.06);
-  --shadow-md: 0 0 0 .5px rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.4);
-  --g-goal: #9a8cff;
-  --g-debt: #ff9f5a;
+  --shadow-md: 0 0 0 .5px rgba(255,255,255,.08), 0 16px 40px rgba(0,0,0,.5);
+  --mesh1: rgba(255,120,90,.26);
+  --mesh2: rgba(120,100,255,.30);
+  --mesh3: rgba(60,190,170,.18);
 }
-/* 頂部環境光：依本期漲跌由 JS 調整 --glow */
-body::before {
+body { font-family: var(--font); letter-spacing: -.1px; }
+/* 頂部漸層光（Bevel 動態背景）：JS 依漲跌調整 --mesh1 */
+body::before, body.dark::before {
+  opacity: 1;
   background:
-    radial-gradient(70% 38% at 15% -6%, var(--glow) 0%, transparent 70%),
-    radial-gradient(60% 34% at 95% -4%, var(--glow2) 0%, transparent 70%);
-  transition: background .6s;
+    radial-gradient(55% 300px at 8% -40px, var(--mesh1) 0%, transparent 100%),
+    radial-gradient(55% 320px at 92% -30px, var(--mesh2) 0%, transparent 100%),
+    radial-gradient(45% 240px at 50% 140px, var(--mesh3) 0%, transparent 100%);
+  transition: background .8s;
 }
-body.dark::before { opacity:.7; }
 
 /* 圓體數字 */
-.hero-amount, .trend-big, .sum-val, .ys-val, .calc-num, .gauge-val, .alloc-amt, .asset-val, .change-amt {
+.hero-amount, .trend-big, .sum-val, .ys-val, .calc-num, .gauge-val, .alloc-amt, .alloc-pct, .asset-val, .sub-val, .change-amt, .growth-pct {
   font-family: var(--num);
   font-variant-numeric: tabular-nums;
 }
 
-/* 頂欄：透明玻璃、無分隔線 */
-.topbar { background: rgba(242,242,245,.72); border-bottom: none; }
-.dark .topbar { background: rgba(11,11,13,.72); }
-.date-nav, .icon-btn { background: var(--bg-card); box-shadow: var(--shadow-sm); }
-.nav-btn { background: var(--bg-input); box-shadow: none; }
-.dark .nav-btn { box-shadow: none; }
+/* 頂欄：完全透明玻璃 */
+.topbar, .dark .topbar { background: transparent; border-bottom: none; backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
+.date-nav, .icon-btn { background: var(--glass); box-shadow: 0 0 0 .5px var(--glass-edge) inset, 0 4px 14px rgba(15,15,20,.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav-btn, .dark .nav-btn { background: transparent; box-shadow: none; }
+.icon-btn svg, .nav-btn svg { stroke: var(--ink-2); }
 
-/* 卡片：平面白卡、大圓角 */
+/* 卡片 */
 .card, .summary-card, .trend-card, .alloc-card, .change-card, .asset-list, .setting-row {
   background: var(--bg-card);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
 }
-.ys-stat { background: var(--bg-card); box-shadow: var(--shadow-sm); border-radius: var(--r-md); }
-.sec-title { font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
+.card-pad, .trend-card, .alloc-card { padding: 20px; }
+.ys-stat { background: var(--bg-card); box-shadow: var(--shadow-sm); border-radius: var(--r-md); padding: 14px; }
+.sec-title { font-size: 22px; font-weight: 700; letter-spacing: -.5px; margin: 28px 4px 12px; }
+.sec-action { color: var(--ink-2); font-weight: 600; }
 
-/* Hero：實色大數字，不用漸層字 */
-.hero-section { padding: var(--s2) 4px var(--s2); }
-.hero-eyebrow { font-size: 13px; color: var(--ink-2); }
+/* Hero */
+.hero-section { padding: 22px 4px 18px; }
+.hero-eyebrow { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
 .hero-amount, .dark .hero-amount {
-  font-size: 46px; font-weight: 700; letter-spacing: -1.6px;
+  font-size: 50px; font-weight: 700; letter-spacing: -2px;
   background: none; -webkit-text-fill-color: var(--ink); color: var(--ink);
 }
-.hero-sub { margin-bottom: 10px; }
-.hero-badge { border-radius: 999px; padding: 5px 12px; font-size: 13px; }
-.arrow-btn { background: var(--bg-card); border: none; }
+.hero-sub { font-size: 13px; margin: 4px 0 12px; }
+.hero-badge { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.arrow-btn { background: var(--glass); border: none; box-shadow: 0 0 0 .5px var(--glass-edge) inset; color: var(--ink-2); }
 
-/* 環形量表 */
+/* 玻璃量表 */
 .gauge-card:empty { display: none; }
-.gauge-card { background: var(--bg-card); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 18px 8px 14px; margin-bottom: 12px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
-.gauge { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: default; }
-.gauge-ring { position: relative; width: 84px; height: 84px; }
-.gauge-ring svg { display: block; width: 84px; height: 84px; }
-.gauge-track { stroke: var(--bg-input); }
-.gauge-arc { transition: stroke-dasharray .9s cubic-bezier(.22,1,.36,1); }
-.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 2px; }
-.gauge-val { font-size: 19px; font-weight: 700; letter-spacing: -.5px; line-height: 1; }
-.gauge-unit { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
-.gauge-label { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: -6px; }
-.gauge-sub { font-size: 11px; color: var(--ink-3); }
-
-/* 總資產／總負債：兩張小磚 */
-.summary-card { background: none; box-shadow: none; padding: 0; gap: 10px; border-radius: 0; }
-.sum-item, .sum-item:last-child { background: var(--bg-card); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 14px 16px; margin: 0; border: none; }
-.sum-label { font-size: 12px; display: flex; align-items: center; gap: 6px; }
-.sum-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c-tw); }
-.sum-item:last-child .sum-label::before { background: var(--c-debt); }
-.sum-val { font-size: 19px; margin-top: 2px; }
-
-/* 趨勢卡：分段控制 */
-.trend-card { padding: 18px; }
-.trend-tabs-top, .trend-tabs { background: var(--bg-input); padding: 3px; }
-.trend-tab.on, .dark .trend-tab.on { background: var(--bg-card); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.dark .trend-tab.on { background: #3a3a40; box-shadow: none; }
-.trend-section-label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
-.trend-big, .dark .trend-big {
-  background: none; -webkit-text-fill-color: currentColor; color: var(--ink);
-  font-weight: 700; letter-spacing: -.8px;
+.gauge-card {
+  background: var(--glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-radius: var(--r-lg); box-shadow: 0 0 0 .5px var(--glass-edge) inset, var(--shadow-sm);
+  padding: 20px 6px 16px; margin-bottom: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
 }
+.gauge { display: flex; flex-direction: column; align-items: center; }
+.gauge-ring { position: relative; width: 92px; height: 92px; }
+.gauge-ring svg { display: block; width: 92px; height: 92px; overflow: visible; }
+.gauge-track { stroke: var(--ink-4); }
+.gauge-arc { transition: stroke-dasharray .9s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 2px 6px rgba(15,15,20,.12)); }
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gauge-val { font-size: 22px; font-weight: 700; letter-spacing: -.6px; line-height: 1; }
+.gauge-unit { font-size: 11px; font-weight: 600; color: var(--ink-3); margin-top: 3px; }
+.gauge-label { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: -8px; }
+.gauge-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
 
-/* 配置條：分段膠囊 */
-.alloc-card { padding: 18px; }
-.alloc-bar { height: 12px; gap: 3px; border-radius: 0; overflow: visible; }
-.alloc-seg { border-radius: 6px !important; }
-.alloc-rows { gap: 10px; }
-.alloc-swatch { width: 10px; height: 10px; border-radius: 3px; }
-.alloc-name { color: var(--ink); font-weight: 500; }
+/* 總資產／總負債小磚 */
+.summary-card { background: none; box-shadow: none; padding: 0; gap: 12px; border-radius: 0; }
+.sum-item, .sum-item:last-child { background: var(--bg-card); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 16px; margin: 0; border: none; }
+.sum-label { font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+.sum-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c-tw); }
+.sum-item:last-child .sum-label::before { background: var(--c-debt); }
+.sum-val { font-size: 21px; margin-top: 4px; letter-spacing: -.5px; }
 
-/* 清單列：圓形圖示、內縮分隔線 */
-.change-header { border-bottom: none; padding: 16px 16px 6px; }
+/* 趨勢卡 */
+.trend-tabs-top, .trend-tabs { background: var(--bg-input); padding: 3px; }
+.trend-tab { font-weight: 600; padding: 6px 18px; }
+.trend-tab.on, .dark .trend-tab.on { background: var(--bg-card); box-shadow: 0 1px 3px rgba(0,0,0,.08); color: var(--ink); }
+.dark .trend-tab.on { background: #3a3a42; box-shadow: none; }
+.trend-section-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.trend-big, .dark .trend-big { background: none; -webkit-text-fill-color: currentColor; color: var(--ink); font-weight: 700; letter-spacing: -.8px; }
+input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.2); width: 22px; height: 22px; }
+.range-labels b { color: var(--ink); }
+
+/* 資產配置：粗膠囊條＋雙欄小磚 */
+.alloc-bar { height: 14px; gap: 3px; border-radius: 0; overflow: visible; margin: 12px 0 16px; }
+.alloc-seg { border-radius: 7px !important; }
+.alloc-rows { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.alloc-row {
+  display: grid; grid-template-columns: 10px minmax(0,1fr) auto; grid-template-areas: "sw name diff" ". amt pct";
+  column-gap: 8px; row-gap: 2px; align-items: center;
+  background: var(--bg-card2); border-radius: 16px; padding: 11px 12px;
+}
+.alloc-swatch { grid-area: sw; width: 10px; height: 10px; border-radius: 4px; }
+.alloc-name { grid-area: name; font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alloc-pct { grid-area: pct; font-size: 12.5px; font-weight: 700; color: var(--ink); min-width: 0; }
+.alloc-amt { grid-area: amt; font-size: 12.5px; font-weight: 500; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alloc-target-diff { grid-area: diff; text-align: right; }
+
+/* 各類變化清單 */
+.change-header { border-bottom: none; padding: 18px 16px 6px; }
 .change-row { padding: 12px 16px; border-bottom: none; position: relative; }
-.change-row + .change-row::before, .asset-row + .asset-row::before { content: ''; position: absolute; top: 0; left: 62px; right: 16px; height: 1px; background: var(--sep); }
-.asset-row { padding: 13px 16px; border-bottom: none; position: relative; }
-.change-row > .change-left > div:first-child, .asset-icon { border-radius: 50% !important; }
-.change-left > div:first-child { box-shadow: none !important; }
-.sub-row { padding-left: 62px; border-bottom: none; }
+.change-row + .change-row::before { content: ''; position: absolute; top: 0; left: 64px; right: 16px; height: 1px; background: var(--sep); }
+.change-left > div:first-child { border-radius: 50% !important; box-shadow: none !important; }
+
+/* ── 明細表格：父列與子列共用同一組欄位，金額右緣對齊 ── */
+.asset-row, .sub-row {
+  display: grid;
+  grid-template-columns: 14px 38px minmax(0,1fr) auto 14px;
+  column-gap: 10px; align-items: center;
+  padding: 12px 14px; border-bottom: none; position: relative;
+}
+.asset-row + .asset-row::before, .sub-row + .asset-row::before { content: ''; position: absolute; top: 0; left: 76px; right: 14px; height: 1px; background: var(--sep); }
+.asset-row.dragging, .sub-row.dragging { opacity: .35; }
+.drag-handle, .sub-drag { width: auto; text-align: center; opacity: .45; }
+.asset-icon { width: 38px; height: 38px; border-radius: 50%; }
+.asset-info { min-width: 0; }
+.asset-name { font-size: 15px; font-weight: 600; }
+.asset-sub { font-size: 12.5px; }
+.asset-right { min-width: 0; max-width: 100%; }
+.asset-val { font-size: 15px; }
+.asset-chg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; white-space: nowrap; font-size: 12px; }
+.asset-expand { width: 14px; justify-self: center; }
+.sub-row { padding-top: 9px; padding-bottom: 9px; background: var(--bg-card2); }
+.sub-row::after { content: ''; }
+.sub-dot { justify-self: center; width: 7px; height: 7px; }
+.sub-name { font-size: 13.5px; }
+.sub-val { font-size: 13.5px; text-align: right; }
+
+/* 成長率排行 */
+.growth-row { padding: 10px 0; }
+.growth-bar-wrap { width: 64px; height: 6px; border-radius: 3px; }
+.growth-bar { border-radius: 3px; }
 
 /* 設定 */
-.setting-item { border-bottom-color: var(--sep); padding: 14px 16px; }
+.setting-group-title { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink-2); }
+.setting-item { padding: 14px 16px; }
 .setting-icon { border-radius: 50%; }
 .toggle.on, .dark .toggle.on { background: #34c759; box-shadow: none; }
+.cur-pill.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 
-/* 浮動膠囊導覽列 */
+/* 浮動玻璃導覽列 */
 .tab-bar, .dark .tab-bar {
-  left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+  left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom));
   padding: 6px; gap: 2px; align-items: center;
-  border-radius: 30px; border: none;
-  background: rgba(255,255,255,.78);
-  box-shadow: 0 0 0 .5px rgba(17,17,24,.06), 0 10px 30px rgba(17,17,24,.12);
+  border-radius: 32px; border: none;
+  background: var(--glass);
+  backdrop-filter: blur(30px) saturate(200%); -webkit-backdrop-filter: blur(30px) saturate(200%);
+  box-shadow: 0 0 0 .5px var(--glass-edge) inset, 0 12px 34px rgba(15,15,20,.14);
 }
-.dark .tab-bar { background: rgba(30,30,34,.78); box-shadow: 0 0 0 .5px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.5); }
-.tab-item { border-radius: 24px; padding: 7px 0; }
-.tab-item.active, .dark .tab-item.active { background: var(--bg-input); box-shadow: none; }
-.tab-add { width: 46px; height: 46px; margin-top: 0; border: none; box-shadow: 0 4px 12px rgba(0,0,0,.22); }
-.toast { bottom: calc(var(--tab-h) + 8px); }
+.dark .tab-bar { box-shadow: 0 0 0 .5px var(--glass-edge) inset, 0 12px 34px rgba(0,0,0,.6); }
+.tab-item { border-radius: 26px; padding: 8px 0; }
+.tab-item.active, .dark .tab-item.active { background: var(--bg-card); box-shadow: 0 1px 4px rgba(15,15,20,.08); }
+.dark .tab-item.active { background: rgba(255,255,255,.1); box-shadow: none; }
+.tab-label { font-size: 10.5px; font-weight: 600; }
+.tab-add { width: 48px; height: 48px; margin-top: 0; border: none; background: var(--ink); box-shadow: 0 6px 16px rgba(15,15,20,.25); }
+.dark .tab-add { background: #f4f4f8; }
+.dark .tab-add svg { stroke: #0f0f14; }
+.toast { bottom: calc(var(--tab-h) + 8px); border-radius: 999px; }
 
-/* 底部彈出表單 */
+/* 底部表單與按鈕 */
 .sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; }
-.btn-primary, .dark .btn-primary { background: #1a1a20; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
-.dark .btn-primary { background: #f0f0f8; color: #111118; }
+.sheet-tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+.btn { border-radius: 999px; }
+.btn-primary, .dark .btn-primary { background: var(--ink); color: var(--bg); box-shadow: 0 6px 16px rgba(15,15,20,.18); }
 </style>
 </head>
 <body>
@@ -2018,7 +2084,7 @@ function renderDetailPage(){
     const subs=catS[catName]||[];
     const pctS=totalA>0?(cur/totalA*100).toFixed(1):'0.0';
     const chgPct=prev>0?((chg/prev)*100).toFixed(1):null;
-    const tr=document.createElement('div'); tr.className='asset-row'; tr.id='cat_'+catName.replace(/[\s／]/g,'_');
+    const tr=document.createElement('div'); tr.className='asset-row expanded'; tr.id='cat_'+catName.replace(/[\s／]/g,'_');
     tr.draggable=true; tr.dataset.cat=catName;
     tr.innerHTML=`
       <div class="drag-handle" title="拖拉排序">⠿</div>
@@ -2056,13 +2122,13 @@ function renderDetailPage(){
 function toggleCatRow(tr,subs,color){
   const ex=tr.classList.toggle('expanded');
   let s=tr.nextElementSibling;
-  while(s&&s.classList.contains('sub-row')){s.style.display=ex?'flex':'none';s=s.nextElementSibling;}
+  while(s&&s.classList.contains('sub-row')){s.style.display=ex?'':'none';s=s.nextElementSibling;}
 }
 function toggleAllAssets(){
   const anyOpen=document.querySelector('.asset-row.expanded');
   const open=!anyOpen;
   document.querySelectorAll('.asset-row').forEach(r=>r.classList.toggle('expanded',open));
-  document.querySelectorAll('.sub-row').forEach(r=>r.style.display=open?'flex':'none');
+  document.querySelectorAll('.sub-row').forEach(r=>r.style.display=open?'':'none');
 }
 
 function renderGrowthCard(){
@@ -2199,9 +2265,10 @@ function drawTrendChart(){
   const ctx=document.getElementById('tChart');if(!ctx)return;
   const c=ctx.getContext('2d');
   const g=c.createLinearGradient(0,0,0,90);
-  const bc=darkMode?'rgba(77,159,255,.22)':'rgba(37,99,235,.13)';
-  g.addColorStop(0,bc);g.addColorStop(1,'rgba(37,99,235,0)');
-  const lc_=darkMode?'#4d9fff':'#2563eb';
+  const bc=darkMode?'rgba(125,122,255,.24)':'rgba(94,92,230,.14)';
+  g.addColorStop(0,bc);g.addColorStop(1,'rgba(94,92,230,0)');
+  const lc_=c.createLinearGradient(0,0,ctx.clientWidth||320,0);
+  lc_.addColorStop(0,darkMode?'#a99bff':'#8b7bff');lc_.addColorStop(1,darkMode?'#ff9f7a':'#ff7a59');
   // x-axis labels (show ~4)
   const xlabels=document.getElementById('tChartLabels');
   if(xlabels){
@@ -2246,7 +2313,7 @@ function drawBarChart(){
     return g;
   }
   const colors=changes.map(c=>makeGrad(c.v>=0));
-  bChart=new Chart(ctx,{type:'bar',data:{labels:changes.map(c=>c.label),datasets:[{data:changes.map(c=>Math.round(c.v/FX[curMode])),backgroundColor:colors,borderRadius:4,borderSkipped:false}]},
+  bChart=new Chart(ctx,{type:'bar',data:{labels:changes.map(c=>c.label),datasets:[{data:changes.map(c=>Math.round(c.v/FX[curMode])),backgroundColor:colors,borderRadius:6,borderSkipped:false,maxBarThickness:14}]},
     options:{responsive:true,maintainAspectRatio:false,
     plugins:{legend:{display:false},tooltip:{backgroundColor:darkMode?'rgba(20,20,32,.95)':'rgba(255,255,255,.95)',titleColor:darkMode?'#f0f0f8':'#111118',bodyColor:darkMode?'#f0f0f8':'#111118',borderColor:darkMode?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)',borderWidth:1,padding:8,callbacks:{label:c=>{const v=Math.round(c.raw*FX[curMode]);return ' '+(v>=0?'+':'')+fmt(v);}}}},
     scales:{x:{display:false},y:{display:false}}}});
@@ -2744,7 +2811,7 @@ const curLbl=document.getElementById('curLbl');
 ════════════════════════════════ */
 function applyTheme(){
   document.body.classList.toggle('dark',darkMode);
-  document.getElementById('themeColor').content=darkMode?'#0b0b0d':'#f2f2f5';
+  document.getElementById('themeColor').content=darkMode?'#08080a':'#f3f3f6';
   const th=document.getElementById('themeToggle');if(th)th.classList.toggle('on',darkMode);
   const moonSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
   const sunSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
@@ -2757,16 +2824,18 @@ function toggleTheme(){ darkMode=!darkMode; applyTheme(); if(currentData)renderA
    GAUGES (Bevel 環形量表)
    注意：只用字串相加，不用巢狀 template literal
 ════════════════════════════════ */
-function gaugeSvg(fill, color){
+function gaugeSvg(fill, c1, c2, gid){
   var f = Math.max(0, Math.min(100, fill));
   var arc = 'M17.37 62.63 A32 32 0 1 1 62.63 62.63';
   return '<svg viewBox="0 0 80 80" fill="none">' +
-    '<path class="gauge-track" d="' + arc + '" stroke-width="7" stroke-linecap="round" pathLength="100"/>' +
-    '<path class="gauge-arc" d="' + arc + '" stroke="' + color + '" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="' + (f < 0.5 ? 0 : f) + ' 100"/>' +
+    '<defs><linearGradient id="' + gid + '" x1="0" y1="1" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+    '<path class="gauge-track" d="' + arc + '" stroke-width="7.5" stroke-linecap="round" pathLength="100"/>' +
+    '<path class="gauge-arc" d="' + arc + '" stroke="url(#' + gid + ')" stroke-width="7.5" stroke-linecap="round" pathLength="100" stroke-dasharray="' + (f < 0.5 ? 0 : f) + ' 100"/>' +
     '</svg>';
 }
-function gaugeHtml(fill, color, val, unit, label, sub){
-  return '<div class="gauge"><div class="gauge-ring">' + gaugeSvg(fill, color) +
+function gaugeHtml(fill, c1, c2, gid, val, unit, label, sub){
+  return '<div class="gauge"><div class="gauge-ring">' + gaugeSvg(fill, c1, c2, gid) +
     '<div class="gauge-center"><div class="gauge-val blurrable">' + val + '</div><div class="gauge-unit">' + unit + '</div></div></div>' +
     '<div class="gauge-label">' + label + '</div><div class="gauge-sub">' + sub + '</div></div>';
 }
@@ -2775,14 +2844,13 @@ function renderGauges(net, totalA, totalD, netChg, netChgPct){
   var goal = parseInt(localStorage.getItem(GOAL_KEY) || '30000000');
   var gp = goal ? net / goal * 100 : 0;
   var chg = netChgPct !== null ? parseFloat(netChgPct) : null;
-  var chgColor = chg === null ? 'var(--ink-3)' : (chg >= 0 ? 'var(--red)' : 'var(--green)');
+  var up = chg === null || chg >= 0;
   var dr = totalA ? totalD / totalA * 100 : 0;
   el.innerHTML =
-    gaugeHtml(gp, 'var(--g-goal)', gp.toFixed(gp < 10 ? 1 : 0), '%', '目標進度', (goal / 10000).toFixed(0) + '萬') +
-    gaugeHtml(chg === null ? 0 : Math.abs(chg) / 5 * 100, chgColor, chg === null ? '—' : (chg >= 0 ? '+' : '') + chg.toFixed(1), '%', '本期變化', chg === null ? '首筆記錄' : '較上期') +
-    gaugeHtml(dr, 'var(--g-debt)', dr.toFixed(1), '%', '負債比', '負債／資產');
-  var up = netChg === null || netChg >= 0;
-  document.body.style.setProperty('--glow', up ? 'rgba(255,150,120,.22)' : 'rgba(90,190,170,.22)');
+    gaugeHtml(gp, '#a99bff', '#5e5ce6', 'gg-goal', gp.toFixed(gp < 10 ? 1 : 0), '%', '目標進度', (goal / 10000).toFixed(0) + '萬') +
+    gaugeHtml(chg === null ? 0 : Math.abs(chg) / 5 * 100, up ? '#ffb199' : '#7ee0bd', up ? '#ff3b30' : '#13a26b', 'gg-chg', chg === null ? '—' : (chg >= 0 ? '+' : '') + chg.toFixed(1), '%', '本期變化', chg === null ? '首筆記錄' : '較上期') +
+    gaugeHtml(dr, '#ffd27a', '#ff7a1a', 'gg-debt', dr.toFixed(1), '%', '負債比', '負債／資產');
+  document.body.style.setProperty('--mesh1', up ? (darkMode ? 'rgba(255,120,90,.26)' : 'rgba(255,154,122,.42)') : (darkMode ? 'rgba(60,200,150,.22)' : 'rgba(110,215,175,.40)'));
 }
 
 /* ════════════════════════════════

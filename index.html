@@ -1216,6 +1216,13 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 /* V7：手機上主內容區撐滿螢幕寬度。#app 是橫向 flex，原本只有桌機版的 .main-wrap 設了 flex:1，
    手機上主內容區只會縮成內容本身的寬度、貼在左邊，右邊就多出一塊空白 (2026-12) */
 .main-wrap { flex: 1 1 0%; min-width: 0; }
+/* sign-in */
+#authBox { display:flex; flex-direction:column; gap:10px; text-align:left; }
+.auth-input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:13px 14px; border-radius:var(--r-md); border:1px solid var(--sep-strong); background:var(--bg-card2); color:var(--ink); outline:none; }
+.auth-input:focus { border-color:var(--blue); }
+.auth-btn { margin-top:4px; font:inherit; font-size:16px; font-weight:600; padding:13px; border:none; border-radius:var(--r-md); background:var(--ink); color:var(--bg); }
+.auth-btn:disabled { opacity:.5; }
+.auth-link { margin-top:14px; background:none; border:none; font:inherit; font-size:13px; color:var(--ink-3); text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -1225,7 +1232,14 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
   <div class="login-wrap">
     <div style="margin:0 auto var(--s2);width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.18)"><img src="data:image/png;base64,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" width="72" height="72" style="display:block;width:100%;height:100%;object-fit:cover"></div>
     <div class="login-title">Nexo</div>
-    <div class="login-sub">輸入 PIN 碼繼續</div>
+    <div class="login-sub" id="loginSub">用你的信箱登入</div>
+    <form id="authBox" onsubmit="doSignIn(event)" autocomplete="on">
+      <input class="auth-input" id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="信箱" required>
+      <input class="auth-input" id="authPass" type="password" autocomplete="current-password" placeholder="密碼" required>
+      <button class="auth-btn" id="authBtn" type="submit">登入</button>
+      <div class="login-err" id="authErr"></div>
+    </form>
+    <div id="pinBox" style="display:none">
     <div class="pin-dots">
       <div class="pin-dot" id="p0"></div><div class="pin-dot" id="p1"></div>
       <div class="pin-dot" id="p2"></div><div class="pin-dot" id="p3"></div>
@@ -1239,6 +1253,8 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
       <button type="button" class="num-btn ok" onclick="npS()">確認</button>
     </div>
     <div class="login-err" id="lcErr"></div>
+    <button type="button" class="auth-link" onclick="forgetPin()">忘記 PIN？改用密碼登入</button>
+    </div>
   </div>
 </div>
 
@@ -1519,6 +1535,23 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
       </div>
 
       <div class="setting-group">
+        <div class="setting-group-title">帳號與安全</div>
+        <div class="setting-row">
+          <div class="setting-item" onclick="setQuickPin()">
+            <div class="setting-icon" style="background:var(--input-grad);box-shadow:var(--shadow-sm)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+            <div class="setting-label">PIN 快速鎖</div>
+            <div class="setting-value" id="pinState" style="font-size:12px">未開啟</div>
+            <div class="setting-arrow">›</div>
+          </div>
+          <div class="setting-item" onclick="signOutNexo()">
+            <div class="setting-icon" style="background:var(--input-grad);box-shadow:var(--shadow-sm)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <div class="setting-label">登出</div>
+            <div class="setting-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
         <div class="setting-group-title">匯率資訊</div>
         <div class="setting-row">
           <div class="setting-item">
@@ -1768,7 +1801,6 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 ════════════════════════════════ */
 const SUPABASE_URL = 'https://awpexkfersmaetzsgoik.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3cGV4a2ZlcnNtYWV0enNnb2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NjMxMTcsImV4cCI6MjA5NDMzOTExN30.LJzPLYu-evBVH_XCRZfqVMW08Fnr2d9ktmT1yR3r4l8';
-const DEFAULT_PIN = '2071';
 const PIN_KEY     = 'nw_pin';
 const GOAL_KEY    = 'nw_retire_goal';
 const AGE_KEY     = 'nw_retire_age';
@@ -1822,7 +1854,8 @@ const BUILTIN = [
 
 const FX = { TWD:1, USD:32, JPY:0.21, EUR:35 };
 const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+function escHtml(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 /* ════════════════════════════════
    STATE
@@ -1872,22 +1905,78 @@ function hideLoading(){ document.getElementById('loadingScreen').style.display='
    PIN
 ════════════════════════════════ */
 let pin='';
-function getPin(){ return localStorage.getItem(PIN_KEY)||DEFAULT_PIN; }
+function getPin(){ return localStorage.getItem(PIN_KEY)||''; }
 function np(d){ if(pin.length>=4)return; pin+=d; updDots(); if(pin.length===4)setTimeout(npS,120); }
 function npD(){ pin=pin.slice(0,-1); updDots(); }
 function updDots(err){ for(let i=0;i<4;i++){ const e=document.getElementById('p'+i); e.className='pin-dot'+(i<pin.length?' on':'')+(err?' err':''); } }
 function npS(){
-  if(pin===getPin()){
-    const ls=document.getElementById('loginScreen'); ls.style.opacity='0'; ls.style.pointerEvents='none';
-    setTimeout(()=>{ ls.style.display='none'; initApp(); },400);
+  if(getPin() && pin===getPin()){
+    pin=''; updDots(); enterApp();
   }else{ updDots(true); document.getElementById('lcErr').textContent='PIN 碼錯誤'; setTimeout(()=>{ pin=''; updDots(); document.getElementById('lcErr').textContent=''; },800); }
 }
 document.addEventListener('keydown',e=>{
   const ls=document.getElementById('loginScreen');
   if(ls.style.display==='none'||ls.style.opacity==='0')return;
+  if(document.getElementById('pinBox').style.display==='none')return;
   if(e.key>='0'&&e.key<='9')np(e.key);
   if(e.key==='Backspace')npD();
   if(e.key==='Enter')npS();
+});
+
+/* ════════════════════════════════
+   SIGN-IN (Supabase Auth)
+════════════════════════════════ */
+let appStarted=false;
+function enterApp(){
+  const ls=document.getElementById('loginScreen'); ls.style.opacity='0'; ls.style.pointerEvents='none';
+  setTimeout(()=>{ ls.style.display='none'; if(!appStarted){ appStarted=true; initApp(); } },400);
+}
+function showLogin(mode){
+  const ls=document.getElementById('loginScreen'); ls.style.display='flex'; ls.style.opacity='1'; ls.style.pointerEvents='';
+  const isPin=mode==='pin';
+  document.getElementById('authBox').style.display=isPin?'none':'flex';
+  document.getElementById('pinBox').style.display=isPin?'':'none';
+  document.getElementById('loginSub').textContent=isPin?'輸入 PIN 碼繼續':'用你的信箱登入';
+}
+async function bootAuth(){
+  let session=null;
+  try{ const r=await db.auth.getSession(); session=r.data&&r.data.session; }catch(e){}
+  if(!session){ showLogin('password'); return; }
+  if(getPin()) showLogin('pin'); else enterApp();
+}
+async function doSignIn(e){
+  if(e)e.preventDefault();
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPass');
+  const err=document.getElementById('authErr'), btn=document.getElementById('authBtn');
+  err.textContent=''; btn.disabled=true; btn.textContent='登入中…';
+  const{error}=await db.auth.signInWithPassword({email,password:pass.value});
+  btn.disabled=false; btn.textContent='登入';
+  if(error){ err.textContent=/invalid/i.test(error.message)?'信箱或密碼不對':'登入失敗，請稍後再試'; return; }
+  pass.value='';
+  enterApp();
+}
+async function forgetPin(){
+  localStorage.removeItem(PIN_KEY);
+  await db.auth.signOut();
+  showLogin('password');
+}
+async function signOutNexo(){
+  if(!confirm('確定登出？下次打開要重新輸入信箱和密碼。'))return;
+  await db.auth.signOut();
+  location.reload();
+}
+function setQuickPin(){
+  const cur=getPin();
+  const v=prompt(cur?'輸入新的 4 位數 PIN；留空並按確定會關閉快速鎖':'設定 4 位數 PIN，之後打開 Nexo 要先輸入','');
+  if(v===null)return;
+  if(v===''){ localStorage.removeItem(PIN_KEY); updPinLabel(); showToast('已關閉 PIN 快速鎖'); return; }
+  if(!/^\d{4}$/.test(v)){ showToast('PIN 要是 4 位數字'); return; }
+  localStorage.setItem(PIN_KEY,v); updPinLabel(); showToast('✓ PIN 快速鎖已開啟');
+}
+function updPinLabel(){ const el=document.getElementById('pinState'); if(el)el.textContent=getPin()?'已開啟':'未開啟'; }
+db.auth.onAuthStateChange(function(ev,session){
+  if(ev==='SIGNED_OUT' && appStarted){ location.reload(); }
 });
 
 /* ════════════════════════════════
@@ -1896,6 +1985,7 @@ document.addEventListener('keydown',e=>{
 async function initApp(){
   showLoading('載入中…');
   document.getElementById('app').style.display='flex';
+  updPinLabel();
   // Auto theme
   if(window.matchMedia('(prefers-color-scheme: dark)').matches){ darkMode=true; applyTheme(); }
   // Desktop layout
@@ -2225,7 +2315,7 @@ function renderDetailPage(){
       const tr2=document.createElement('div'); tr2.className='sub-row'; tr2.id=`sub_${s.id}`;
       tr2.draggable=!('ontouchstart' in window); tr2.dataset.id=s.id; tr2.dataset.cat=catName;
       const orig=(s.currency&&s.currency!=='TWD')?'<span class="sub-orig">('+s.currency+' '+parseFloat(s.amount_original).toLocaleString()+')</span>':'';
-      tr2.innerHTML=`<div class="sub-dot" style="background:${color}99"></div><div class="sub-name">${s.name}${orig}</div><div class="sub-val blurrable">${fmt(s.amount_twd)}</div>`;
+      tr2.innerHTML=`<div class="sub-dot" style="background:${color}99"></div><div class="sub-name">${escHtml(s.name)}${orig}</div><div class="sub-val blurrable">${fmt(s.amount_twd)}</div>`;
       tr2.addEventListener('dragstart',onSubDragStart); tr2.addEventListener('dragover',onSubDragOver); tr2.addEventListener('drop',onSubDrop); tr2.addEventListener('dragend',onDragEnd);
       al.appendChild(tr2);
     });
@@ -2267,7 +2357,7 @@ function renderGrowthCard(){
     const w=Math.round(Math.abs(r.p)/maxAbs*100);
     return`<div class="growth-row">
       <div class="growth-rank${i===0?' top1':''}">${i+1}</div>
-      <div class="growth-name">${r.name}</div>
+      <div class="growth-name">${escHtml(r.name)}</div>
       <div class="growth-bar-wrap"><div class="growth-bar" style="width:${w}%;background:${isUp?'var(--red)':'var(--green)'}"></div></div>
       <div class="growth-pct" style="color:${isUp?'var(--red)':'var(--green)'}">${r.p>=0?'+':''}${r.p.toFixed(1)}%</div>
     </div>`;
@@ -2359,7 +2449,7 @@ async function renderLog(){
     const color=Object.entries(colors).find(([k])=>l.action.includes(k))?.[1]||'var(--ink-4)';
     const dt=new Date(l.created_at);
     const ts=`${(dt.getMonth()+1).toString().padStart(2,'0')}-${dt.getDate().toString().padStart(2,'0')} ${dt.getHours().toString().padStart(2,'0')}:${dt.getMinutes().toString().padStart(2,'0')}`;
-    return`<div class="log-item"><div class="log-line" style="background:${color}"></div><div class="log-msg">${l.action}${l.detail?'：'+l.detail:''}</div><div class="log-time">${ts}</div></div>`;
+    return`<div class="log-item"><div class="log-line" style="background:${color}"></div><div class="log-msg">${escHtml(l.action)}${l.detail?'：'+escHtml(l.detail):''}</div><div class="log-time">${ts}</div></div>`;
   }).join('');
 }
 async function addLog(action,detail=''){await db.from('activity_log').insert({action,detail});}
@@ -2751,7 +2841,7 @@ function renderParsed(){
     const color=catColor(item.cat); const cd=CAT_DEFS[item.cat]||CAT_DEFS['現金 ／ 存款'];
     const div=document.createElement('div');div.className='pi';div.id=`pi${i}`;
     const piSvg=catSvgColored(item.cat,color);
-    div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${item.name}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur!=='TWD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt" id="piamt${i}">${piAmtHtml(item)}</div>`;
+    div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${escHtml(item.name)}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur!=='TWD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt" id="piamt${i}">${piAmtHtml(item)}</div>`;
     list.appendChild(div);
   });
 }
@@ -2813,7 +2903,7 @@ function openEditSheet(){
   [...items].sort((a,b)=>b.amount_twd-a.amount_twd).forEach(item=>{
     const cd=CAT_DEFS[item.category]||{icon:'📦'};
     const row=document.createElement('div');row.className='edit-row';
-    row.innerHTML=`<div class="er-icon">${cd.icon}</div><div class="er-name">${item.name}</div><div class="er-amt">${fmt(item.amount_twd)}</div><button class="er-btn er-edit" onclick="openInlineEdit('${item.id}')">編輯</button><button class="er-btn er-del" onclick="deleteItem('${item.id}')">刪除</button>`;
+    row.innerHTML=`<div class="er-icon">${cd.icon}</div><div class="er-name">${escHtml(item.name)}</div><div class="er-amt">${fmt(item.amount_twd)}</div><button class="er-btn er-edit" onclick="openInlineEdit('${item.id}')">編輯</button><button class="er-btn er-del" onclick="deleteItem('${item.id}')">刪除</button>`;
     body.appendChild(row);
   });
   openSheet('editOv');
@@ -2940,14 +3030,14 @@ async function openRulesSheet(){
   else{
     grid.innerHTML=entries.map(([kw,rule])=>{
       const color=catColor(rule.category);
-      return`<div class="rule-chip"><div><div class="rule-kw">${kw}</div><div class="rule-cat-txt" style="color:${color}">${CAT_DEFS[rule.category]?.icon||''} ${rule.category}</div></div><button class="rule-del" onclick="delRule('${kw}')">✕</button></div>`;
+      return`<div class="rule-chip"><div><div class="rule-kw">${escHtml(kw)}</div><div class="rule-cat-txt" style="color:${color}">${CAT_DEFS[rule.category]?.icon||''} ${rule.category}</div></div><button class="rule-del" data-kw="${escHtml(kw)}" onclick="delRule(this.dataset.kw)">✕</button></div>`;
     }).join('');
   }
   openSheet('rulesOv');
 }
 async function delRule(kw){
   await db.from('classification_rules').delete().eq('keyword',kw);
-  delete dbRules[kw]; openRulesSheet(); showToast(`已刪除：${kw}`);
+  delete dbRules[kw]; openRulesSheet(); showToast('已刪除：'+kw);
 }
 
 /* ════════════════════════════════
@@ -3320,6 +3410,7 @@ function confetti(){
 
 /* PWA */
 /* 每次打開或切回 App 都檢查有沒有新版；新版接手後，剛打開的頁面自動重新整理，用了一陣子的頁面則提示 */
+bootAuth();
 if('serviceWorker' in navigator){
   var swHadCtrl=!!navigator.serviceWorker.controller, swReloaded=false, swLoadedAt=Date.now();
   navigator.serviceWorker.addEventListener('controllerchange',function(){

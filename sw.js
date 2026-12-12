@@ -1,4 +1,4 @@
-const CACHE = 'nexo-v4';
+const CACHE = 'nexo-v5';
 const ASSETS = [
   '/networth-dashboard/',
   '/networth-dashboard/index.html',

@@ -3286,7 +3286,28 @@ function confetti(){
 }
 
 /* PWA */
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+/* 每次打開或切回 App 都檢查有沒有新版；新版接手後，剛打開的頁面自動重新整理，用了一陣子的頁面則提示 */
+if('serviceWorker' in navigator){
+  var swHadCtrl=!!navigator.serviceWorker.controller, swReloaded=false, swLoadedAt=Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!swHadCtrl||swReloaded) return;
+    if(Date.now()-swLoadedAt<15000){ swReloaded=true; location.reload(); return; }
+    if(document.getElementById('swUpdateBar')) return;
+    var b=document.createElement('div');
+    b.id='swUpdateBar'; b.className='toast show'; b.textContent='Nexo 有新版本，點這裡更新';
+    b.style.pointerEvents='auto'; b.style.cursor='pointer'; b.style.zIndex='501';
+    b.onclick=function(){ swReloaded=true; location.reload(); };
+    document.body.appendChild(b);
+  });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+      reg.update().catch(function(){});
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible') reg.update().catch(function(){});
+      });
+    }).catch(function(){});
+  });
+}
 </script>
 </body>
 </html>

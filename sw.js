@@ -1,4 +1,4 @@
-const CACHE = 'nexo-v3';
+const CACHE = 'nexo-v4';
 const ASSETS = [
   '/networth-dashboard/',
   '/networth-dashboard/index.html',
@@ -8,7 +8,8 @@ const ASSETS = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {})
+    // cache:'reload' 略過瀏覽器的 HTTP 快取，確保存進去的是伺服器上的最新檔案
+    caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache:'reload'})))).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -30,9 +31,14 @@ self.addEventListener('fetch', e => {
   const isPage = e.request.mode === 'navigate' || e.request.url.endsWith('/index.html') || e.request.url.endsWith('/networth-dashboard/');
   if(isPage){
     e.respondWith(
-      fetch(e.request).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      // no-cache：每次都向伺服器確認有沒有新版，不用手機裡暫存的舊網頁；遇到轉址就照原本的請求走
+      fetch(e.request.url, {cache:'no-cache', credentials:'same-origin'})
+        .then(res => res.redirected ? fetch(e.request) : res)
+        .then(res => {
+        if(res && res.ok){
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match(e.request).then(c => c || caches.match('/networth-dashboard/index.html')))
     );

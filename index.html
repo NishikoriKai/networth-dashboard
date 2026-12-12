@@ -1135,6 +1135,37 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 .sheet-tab.on { color: var(--ink); border-bottom-color: var(--ink); }
 .btn { border-radius: 999px; }
 .btn-primary, .dark .btn-primary { background: var(--ink); color: var(--bg); box-shadow: 0 6px 16px rgba(15,15,20,.18); }
+
+/* 新增記錄：逐筆輸入、沿用上期、多幣別 (2026-12) */
+.copy-prev { display:flex; align-items:center; gap:12px; width:100%; margin:12px 0 10px; padding:14px 16px; border:none; border-radius:var(--r-md); background:var(--blue-dim); color:var(--ink); text-align:left; cursor:pointer; font-family:var(--font); }
+.copy-prev:active { transform:scale(.98); }
+.cp-ico { width:34px; height:34px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.cp-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cp-txt b { font-size:15px; font-weight:600; }
+.cp-txt small { font-size:12px; color:var(--ink-2); }
+.cp-go { font-size:22px; color:var(--ink-3); }
+.frows { display:flex; flex-direction:column; gap:8px; }
+.frow { background:var(--bg-card2); border-radius:var(--r-sm); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.frow-top { display:flex; align-items:center; gap:8px; }
+.frow-name { flex:1; min-width:0; border:none; background:transparent; font:600 15px var(--font); color:var(--ink); padding:2px 0; outline:none; }
+.frow-name::placeholder { color:var(--ink-3); font-weight:500; }
+.frow-del { width:26px; height:26px; border:none; border-radius:50%; background:var(--bg-input); color:var(--ink-3); font-size:12px; cursor:pointer; flex-shrink:0; }
+.frow-bot { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:8px; }
+.frow-cat, .frow-cur { border:none; background:var(--bg-input); color:var(--ink-2); font:500 13px var(--font); border-radius:10px; padding:8px 8px; min-width:0; -webkit-appearance:none; appearance:none; }
+.frow-amt { display:flex; align-items:center; background:var(--bg-card); border-radius:10px; overflow:hidden; box-shadow:0 0 0 1px var(--sep) inset; }
+.frow-amt .frow-cur { background:transparent; border-radius:0; padding:8px 4px 8px 10px; font-weight:600; color:var(--blue); flex-shrink:0; }
+.frow-val { flex:1; min-width:0; border:none; background:transparent; font:600 16px var(--num); color:var(--ink); text-align:right; padding:8px 10px 8px 4px; outline:none; font-variant-numeric:tabular-nums; }
+.frow-prev { font-size:11.5px; color:var(--ink-3); margin-top:-2px; }
+.add-row-btn { width:100%; margin-top:8px; padding:12px; border:1.5px dashed var(--sep); border-radius:var(--r-sm); background:transparent; color:var(--ink-2); font:600 14px var(--font); cursor:pointer; }
+.dark .add-row-btn { border-color:rgba(255,255,255,.14); }
+.form-total { display:flex; align-items:baseline; gap:8px; justify-content:flex-end; margin:12px 2px 4px; font-size:13px; color:var(--ink-2); }
+.form-total:empty { display:none; }
+.form-total b { font:700 18px var(--num); color:var(--ink); }
+.ft-diff { font:600 13px var(--num); }
+.ft-diff.up { color:var(--red); } .ft-diff.dn { color:var(--green); }
+.pi-amt { text-align:right; font-family:var(--num); }
+.pi-twd { font-size:11px; font-weight:500; color:var(--ink-3); margin-top:2px; }
+.paste-hint code { display:inline-block; margin:3px 2px 0 0; }
 </style>
 </head>
 <body>
@@ -1489,8 +1520,8 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
       <div class="sheet-close" onclick="closeSheet('addOv')">✕</div>
     </div>
     <div class="sheet-tabs">
-      <div class="sheet-tab on" onclick="switchAddTab(0,this)">智慧貼上</div>
-      <div class="sheet-tab" onclick="switchAddTab(1,this)">手動輸入</div>
+      <div class="sheet-tab on" data-tab="1" onclick="switchAddTab(1,this)">逐筆輸入</div>
+      <div class="sheet-tab" data-tab="0" onclick="switchAddTab(0,this)">智慧貼上</div>
     </div>
     <div class="sheet-body" id="addTab0">
       <div class="d3col">
@@ -1499,8 +1530,8 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
         <div class="fg" style="margin:0"><label class="fl">日期</label><input class="fi" id="pd" type="number" min="1" max="31"></div>
       </div>
       <div class="paste-hint" style="margin-top:10px">
-        <strong>貼上任意格式</strong>，自動分類並記憶修正<br>
-        <code>集保 3471828</code>、<code>複委託 美元24312</code>、<code>元大帳戶 120,000</code>
+        <strong>貼上任意格式</strong>，一行一筆，自動判斷分類與幣別<br>
+        <code>元大帳戶 120,000</code> <code>複委託 US$24,312</code> <code>外幣 日圓 50萬</code> <code>Wise €1,500</code>
       </div>
       <textarea class="paste-area" id="pasteArea" placeholder="貼上你的資產資訊…"></textarea>
       <button class="parse-btn" onclick="runParse()">解析並分類</button>
@@ -1517,15 +1548,10 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
         <div class="fg" style="margin:0"><label class="fl">月份</label><input class="fi" id="mm" type="number" min="1" max="12"></div>
         <div class="fg" style="margin:0"><label class="fl">日期</label><input class="fi" id="md" type="number" min="1" max="31"></div>
       </div>
-      <div class="fsec">台幣資產</div>
-      <div class="fg"><label class="fl">現金 ／ 銀行存款（TWD）</label><input class="fi" id="m-cash" type="number" placeholder="0"></div>
-      <div class="fg"><label class="fl">台股 ETF ／ 股票（TWD）</label><input class="fi" id="m-tw" type="number" placeholder="0"></div>
-      <div class="fg"><label class="fl">基金（TWD）</label><input class="fi" id="m-fund" type="number" placeholder="0"></div>
-      <div class="fsec">美元資產（自動換算）</div>
-      <div class="fg"><label class="fl">美股 ETF ／ 股票（USD）</label><input class="fi" id="m-us" type="number" placeholder="0"><div class="fi-hint">輸入美元，依即時匯率換算</div></div>
-      <div class="fg"><label class="fl">加密貨幣（USD）</label><input class="fi" id="m-crypto" type="number" placeholder="0"></div>
-      <div class="fsec">負債</div>
-      <div class="fg"><label class="fl">負債（TWD）</label><input class="fi" id="m-debt" type="number" placeholder="0"></div>
+      <button class="copy-prev" id="copyPrevBtn" type="button" onclick="copyPrevRecord()"><span class="cp-ico">↺</span><span class="cp-txt"><b>沿用上期</b><small id="copyPrevSub">帶入上一期的項目，只改有變的金額</small></span><span class="cp-go">›</span></button>
+      <div class="frows" id="formRows"></div>
+      <button class="add-row-btn" type="button" onclick="addFormRow(null,true)">＋ 新增一筆</button>
+      <div class="form-total" id="formTotal"></div>
       <div class="fg"><label class="fl">備註</label><input class="fi" id="m-note" type="text" placeholder="例：加碼 VOO"></div>
     </div>
     <div class="sheet-footer">
@@ -1561,7 +1587,7 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
     <div class="sheet-body">
       <div class="fg"><label class="fl">名稱</label><input class="fi" id="ie-name"></div>
       <div class="fg"><label class="fl">金額</label><input class="fi" id="ie-amt" type="number"></div>
-      <div class="fg"><label class="fl">幣別</label><select class="fi" id="ie-cur"><option value="TWD">TWD</option><option value="USD">USD</option></select></div>
+      <div class="fg"><label class="fl">幣別</label><select class="fi" id="ie-cur"><option value="TWD">TWD</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="EUR">EUR</option></select></div>
       <div class="fg"><label class="fl">分類</label><select class="fi" id="ie-cat"></select></div>
     </div>
     <div class="sheet-footer">
@@ -1731,13 +1757,13 @@ const DEFAULT_CAT_ORDER = Object.keys(CAT_DEFS);
 
 const BUILTIN = [
   {kw:/集保/,                             cat:'台股 ETF',     cur:'TWD'},
-  {kw:/台股|證券|0050|0056|0100/i,        cat:'台股 ETF',     cur:'TWD'},
-  {kw:/複委託|美股|voo|qqq|spy|iwm|schd|arkk/i, cat:'美股 ETF', cur:'USD'},
+  {kw:/台股|證券|0050|0056|0100|00878|00919|006208/i, cat:'台股 ETF', cur:'TWD'},
+  {kw:/複委託|美股|voo|vti|vt\b|qqq|spy|iwm|schd|arkk|nvda|aapl|tsla|msft/i, cat:'美股 ETF', cur:'USD'},
   {kw:/基金|fund/i,                       cat:'基金',         cur:'TWD'},
-  {kw:/btc|eth|usdt|usdc|幣|crypto|加密/i,cat:'加密貨幣',    cur:'USD'},
-  {kw:/貸款|房貸|信貸|負債|車貸|增貸|二胎/,cat:'負債',        cur:'TWD'},
-  {kw:/外幣/,                             cat:'現金 ／ 存款', cur:'USD'},
-  {kw:/帳戶|存款|活存|定存|銀行|現金|儲蓄/i,cat:'現金 ／ 存款',cur:'TWD'},
+  {kw:/貸款|房貸|信貸|負債|車貸|增貸|二胎|卡費|信用卡/,cat:'負債',        cur:'TWD'},
+  {kw:/外幣|外匯/,                         cat:'現金 ／ 存款', cur:'USD'},
+  {kw:/btc|eth|usdt|usdc|\bsol\b|crypto|加密|虛擬貨幣|比特幣|以太幣|泰達幣|穩定幣|幣安|binance|okx|bitopro|coinbase|max交易所/i, cat:'加密貨幣', cur:'USD'},
+  {kw:/帳戶|存款|活存|定存|銀行|現金|儲蓄|台幣|臺幣/i,cat:'現金 ／ 存款',cur:'TWD'},
 ];
 
 const FX = { TWD:1, USD:32, JPY:0.21, EUR:35 };
@@ -1892,7 +1918,7 @@ async function loadAllTrendData(){
     const net=its.filter(i=>i.category!=='負債').reduce((s,i)=>s+i.amount_twd,0)-its.filter(i=>i.category==='負債').reduce((s,i)=>s+i.amount_twd,0);
     const day=rec.day||1;
     availMonths.add(`${rec.year}-${rec.month}`);
-    return{year:rec.year,month:rec.month,day,net:Math.round(net),label:`${rec.year}/${rec.month}/${day}`};
+    return{id:rec.id,year:rec.year,month:rec.month,day,net:Math.round(net),label:`${rec.year}/${rec.month}/${day}`};
   });
   trendStartIdx=0;
 }
@@ -2144,7 +2170,7 @@ function renderDetailPage(){
     subs.forEach((s,si)=>{
       const tr2=document.createElement('div'); tr2.className='sub-row'; tr2.id=`sub_${s.id}`;
       tr2.draggable=true; tr2.dataset.id=s.id; tr2.dataset.cat=catName;
-      const orig=s.currency==='USD'?`<span class="sub-orig">(USD ${parseFloat(s.amount_original).toLocaleString()})</span>`:'';
+      const orig=(s.currency&&s.currency!=='TWD')?'<span class="sub-orig">('+s.currency+' '+parseFloat(s.amount_original).toLocaleString()+')</span>':'';
       tr2.innerHTML=`<div class="sub-drag">⠿</div><div class="sub-dot" style="background:${color}99"></div><div class="sub-name">${s.name}${orig}</div><div class="sub-val blurrable">${fmt(s.amount_twd)}</div>`;
       tr2.addEventListener('dragstart',onSubDragStart); tr2.addEventListener('dragover',onSubDragOver); tr2.addEventListener('drop',onSubDrop); tr2.addEventListener('dragend',onDragEnd);
       al.appendChild(tr2);
@@ -2467,33 +2493,185 @@ function initTouchDrag(){
 }
 
 /* ════════════════════════════════
-   PARSE
+   CURRENCY + PARSE v2
 ════════════════════════════════ */
+var CUR_LIST=['TWD','USD','JPY','EUR'];
+var CUR_SIGN={TWD:'NT$',USD:'US$',JPY:'¥',EUR:'€'};
+var CUR_MARKS=[
+  {cur:'USD',re:/US\$|U\$|(?:^|[^A-Za-z])USD(?![A-Za-z])|美元|美金/gi},
+  {cur:'TWD',re:/NT\$|(?:^|[^A-Za-z])(?:NTD|TWD)(?![A-Za-z])|新台幣|新臺幣|台幣|臺幣/gi},
+  {cur:'JPY',re:/(?:^|[^A-Za-z])JPY(?![A-Za-z])|日圓|日幣|日元|円|¥|￥/gi},
+  {cur:'EUR',re:/(?:^|[^A-Za-z])EUR(?![A-Za-z])|歐元|€/gi},
+  {cur:null, re:/\$/g}
+];
+function toTwd(amt,cur){ return Math.round((parseFloat(amt)||0)*(FX[cur]||1)); }
+function curAmt(amt,cur){ var c=cur||'TWD'; return (CUR_SIGN[c]||'$')+(parseFloat(amt)||0).toLocaleString(); }
+function nextCur(cur){ var i=CUR_LIST.indexOf(cur); return CUR_LIST[(i+1)%CUR_LIST.length]; }
+function findCurMarks(s){
+  var out=[];
+  CUR_MARKS.forEach(function(m){
+    m.re.lastIndex=0; var x;
+    while((x=m.re.exec(s))){
+      var st=x.index, tx=x[0];
+      if(/^[^A-Za-z](?:USD|NTD|TWD|JPY|EUR)$/i.test(tx)){st++;tx=tx.slice(1);}
+      var clash=out.some(function(o){return st<o.end&&st+tx.length>o.start;});
+      if(!clash)out.push({cur:m.cur,start:st,end:st+tx.length,tx:tx});
+      if(x[0].length===0)m.re.lastIndex++;
+    }
+  });
+  return out.sort(function(a,b){return a.start-b.start;});
+}
+function splitPaste(txt){
+  return txt.split(/\r?\n|[;；、，]|,(?!\d)/).map(function(s){return s.trim();}).filter(Boolean);
+}
 function parseLine(line){
-  const clean=line.trim();if(!clean)return null;
-  const isUSD=/(?:USD|美元|美金)\s*[\d]|[\d]\s*(?:USD|美元|美金)|\b(?:USD|美元|美金)\b/i.test(clean);
-  let amt=0;
-  const uM=clean.match(/(?:美元|美金|USD)\s*([\d,]+(?:\.\d+)?)/i);
-  const aM=clean.match(/[\d,]+(?:\.\d+)?/);
-  if(uM)amt=parseFloat(uM[1].replace(/,/g,''));else if(aM)amt=parseFloat(aM[0].replace(/,/g,''));
-  if(!amt||amt<=0)return null;
-  const name=clean.replace(/(?:美元|美金|USD)\s*[\d,]+(?:\.\d+)?/gi,'').replace(/[\d,]+(?:\.\d+)?\s*(?:美元|美金|USD|TWD|台幣)?/gi,'').replace(/[（）()【】\[\]]/g,' ').replace(/\s+/g,' ').trim();
-  if(!name)return null;
-  const r=classify(name,clean);
-  return{name,amt,cat:r.category,cur:isUSD?'USD':r.currency};
+  var clean=String(line||'').replace(/ /g,' ').trim(); if(!clean)return null;
+  var marks=findCurMarks(clean);
+  var nums=[], re=/-?\d[\d,]*(?:\.\d+)?/g, x;
+  while((x=re.exec(clean))){
+    var st=x.index, en=st+x[0].length, rest=clean.slice(en), mult=1, u=rest.match(/^\s*(萬|万|億|亿|[kK](?![A-Za-z]))/);
+    if(u){ if(u[1]==='萬'||u[1]==='万')mult=1e4; else if(u[1]==='億'||u[1]==='亿')mult=1e8; else mult=1e3; en+=u[0].length; }
+    var v=parseFloat(x[0].replace(/,/g,''))*mult;
+    var qty=/^\s*(?:股|張|顆|口|單位|units?|shares?)/i.test(clean.slice(en));
+    nums.push({start:st,end:en,v:Math.abs(v),qty:qty});
+  }
+  nums=nums.filter(function(n){return n.v>0;});
+  if(!nums.length)return null;
+  var pick=null, mark=null;
+  marks.forEach(function(m){
+    if(pick)return;
+    nums.forEach(function(n){
+      if(pick)return;
+      var gapAfter=clean.slice(m.end,n.start), gapBefore=clean.slice(n.end,m.start);
+      if((n.start>=m.end&&/^\s*[:：=]?\s*$/.test(gapAfter))||(m.start>=n.end&&/^\s*$/.test(gapBefore))){pick=n;mark=m;}
+    });
+  });
+  if(!pick){
+    var cand=nums.filter(function(n){return !n.qty;});
+    pick=(cand.length?cand:nums)[(cand.length?cand:nums).length-1];
+  }
+  var cur=mark&&mark.cur?mark.cur:null;
+  if(!cur){ var exp=marks.filter(function(m){return m.cur;}); if(exp.length===1)cur=exp[0].cur; }
+  var cut=[{start:pick.start,end:pick.end}].concat(marks.filter(function(m){return m===mark||/[A-Za-z$¥￥€]/.test(m.tx);}));
+  cut.sort(function(a,b){return b.start-a.start;});
+  var name=clean;
+  cut.forEach(function(c){name=name.slice(0,c.start)+' '+name.slice(c.end);});
+  name=name.replace(/[（）()【】\[\]]/g,' ').replace(/[:：=＝]/g,' ').replace(/\s+/g,' ').trim();
+  var r=classify(name||clean,clean);
+  if(!name)name=r.category;
+  return{name:name,amt:pick.v,cat:r.category,cur:cur||r.currency||'TWD'};
 }
 function runParse(){
-  const txt=document.getElementById('pasteArea').value.trim();
+  var txt=document.getElementById('pasteArea').value.trim();
   if(!txt){showToast('請先貼上資產文字','err');return;}
-  const lines=txt.split(/[\n,，、;；]+/).map(s=>s.trim()).filter(Boolean);
-  parsedItems=lines.map(parseLine).filter(Boolean);
+  parsedItems=splitPaste(txt).map(parseLine).filter(Boolean);
   if(!parsedItems.length){showToast('找不到有效金額','err');return;}
-  const n=localNow();
-  const y=document.getElementById('py').value||n.y, m=document.getElementById('pm').value||n.m, d=document.getElementById('pd').value||n.d;
-  const pb=document.getElementById('periodBar'),pt=document.getElementById('periodTxt');
-  pb.style.display='flex'; pt.textContent=`${y} 年 ${m} 月 ${d} 日`;
+  var n=localNow();
+  var y=document.getElementById('py').value||n.y, m=document.getElementById('pm').value||n.m, d=document.getElementById('pd').value||n.d;
+  document.getElementById('periodBar').style.display='flex';
+  document.getElementById('periodTxt').textContent=y+' 年 '+m+' 月 '+d+' 日';
   renderParsed();
 }
+function toggleItemCur(i){
+  parsedItems[i].cur=nextCur(parsedItems[i].cur);
+  var b=document.getElementById('picur'+i);
+  if(b){b.textContent=parsedItems[i].cur;b.className='pi-cur'+(parsedItems[i].cur!=='TWD'?' usd':'');}
+  var a=document.getElementById('piamt'+i); if(a)a.innerHTML=piAmtHtml(parsedItems[i]);
+}
+function piAmtHtml(it){
+  var h=curAmt(it.amt,it.cur);
+  if(it.cur!=='TWD')h+='<div class="pi-twd">≈ NT$'+toTwd(it.amt,it.cur).toLocaleString()+'</div>';
+  return h;
+}
+
+/* ════════════════════════════════
+   FORM ENTRY + 沿用上期
+════════════════════════════════ */
+var formSeq=0;
+function catOptions(sel){
+  return Object.keys(CAT_DEFS).map(function(c){return '<option value="'+c+'"'+(c===sel?' selected':'')+'>'+c+'</option>';}).join('');
+}
+function curOptions(sel){
+  return CUR_LIST.map(function(c){return '<option value="'+c+'"'+(c===sel?' selected':'')+'>'+c+'</option>';}).join('');
+}
+function escAttr(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function addFormRow(it,focus){
+  it=it||{}; var id='fr'+(formSeq++);
+  var cat=it.cat||'現金 ／ 存款', cur=it.cur||'TWD';
+  var row=document.createElement('div'); row.className='frow'; row.id=id;
+  if(it.cat)row.dataset.touched='1';
+  row.innerHTML='<div class="frow-top"><input class="frow-name" placeholder="名稱，例：玉山活存" value="'+escAttr(it.name)+'"><button class="frow-del" type="button" aria-label="刪除" onclick="removeFormRow(\''+id+'\')">✕</button></div>'
+    +'<div class="frow-bot"><select class="frow-cat">'+catOptions(cat)+'</select>'
+    +'<div class="frow-amt"><select class="frow-cur">'+curOptions(cur)+'</select><input class="frow-val" type="number" inputmode="decimal" placeholder="0" value="'+(it.amt!=null&&it.amt!==''?escAttr(it.amt):'')+'"></div></div>'
+    +(it.prev!=null?'<div class="frow-prev">上期 '+curAmt(it.prev,cur)+'</div>':'');
+  document.getElementById('formRows').appendChild(row);
+  var nm=row.querySelector('.frow-name');
+  nm.addEventListener('change',function(){
+    if(row.dataset.touched)return;
+    var r=classify(nm.value,nm.value);
+    row.querySelector('.frow-cat').value=r.category;
+    var em=findCurMarks(nm.value).filter(function(m){return m.cur;});
+    row.querySelector('.frow-cur').value=em.length===1?em[0].cur:(r.currency||'TWD');
+    updateFormTotal();
+  });
+  row.querySelector('.frow-cat').addEventListener('change',function(){row.dataset.touched='1';updateFormTotal();});
+  row.querySelector('.frow-cur').addEventListener('change',function(){row.dataset.touched='1';updateFormTotal();});
+  row.querySelector('.frow-val').addEventListener('input',updateFormTotal);
+  if(focus)nm.focus();
+  updateFormTotal();
+  return row;
+}
+function removeFormRow(id){ var r=document.getElementById(id); if(r)r.remove(); updateFormTotal(); }
+function readFormRows(){
+  var out=[];
+  document.querySelectorAll('#formRows .frow').forEach(function(r){
+    var name=r.querySelector('.frow-name').value.trim();
+    var amt=parseFloat(r.querySelector('.frow-val').value);
+    if(!name||!(amt>0))return;
+    out.push({name:name,amt:amt,cat:r.querySelector('.frow-cat').value,cur:r.querySelector('.frow-cur').value});
+  });
+  return out;
+}
+function netOf(items){
+  return items.reduce(function(s,it){var v=toTwd(it.amt,it.cur);return it.cat==='負債'?s-v:s+v;},0);
+}
+var formPrevNet=null;
+function updateFormTotal(){
+  var el=document.getElementById('formTotal'); if(!el)return;
+  var items=readFormRows();
+  if(!items.length){el.innerHTML='';return;}
+  var net=netOf(items), h='<span>'+items.length+' 筆 · 淨值</span><b class="blurrable">NT$'+net.toLocaleString()+'</b>';
+  if(formPrevNet!=null){
+    var d=net-formPrevNet;
+    h+='<span class="ft-diff '+(d>=0?'up':'dn')+' blurrable">'+(d>=0?'+':'−')+Math.abs(d).toLocaleString()+'</span>';
+  }
+  el.innerHTML=h;
+}
+function resetForm(){
+  var box=document.getElementById('formRows'); if(box)box.innerHTML='';
+  formPrevNet=null;
+  var last=allTrendData.length?allTrendData[allTrendData.length-1]:null;
+  var b=document.getElementById('copyPrevBtn'), s=document.getElementById('copyPrevSub');
+  if(b){b.style.display=last&&last.id?'flex':'none';}
+  if(s&&last)s.textContent='帶入 '+last.label+' 的項目，只改有變的金額';
+  addFormRow(null,false);
+}
+async function copyPrevRecord(){
+  var last=allTrendData.length?allTrendData[allTrendData.length-1]:null;
+  if(!last||!last.id){showToast('還沒有上一期的記錄','err');return;}
+  var res=await db.from('asset_items').select('name,category,amount_original,currency,sort_order').eq('record_id',last.id).order('sort_order');
+  var items=(res&&res.data)||[];
+  if(!items.length){showToast('上一期沒有項目','err');return;}
+  document.getElementById('formRows').innerHTML='';
+  items.forEach(function(it){
+    var a=parseFloat(it.amount_original)||0;
+    addFormRow({name:it.name,cat:it.category,cur:it.currency||'TWD',amt:a,prev:a},false);
+  });
+  formPrevNet=netOf(items.map(function(it){return{amt:it.amount_original,cur:it.currency||'TWD',cat:it.category};}));
+  updateFormTotal();
+  showToast('已帶入 '+items.length+' 筆，改有變的金額就好');
+}
+
 function renderParsed(){
   const sec=document.getElementById('parsedSection'),list=document.getElementById('parsedList'),cnt=document.getElementById('parsedCount');
   sec.style.display='block'; cnt.textContent=`✓ ${parsedItems.length} 筆`; list.innerHTML='';
@@ -2501,17 +2679,11 @@ function renderParsed(){
     const color=catColor(item.cat); const cd=CAT_DEFS[item.cat]||CAT_DEFS['現金 ／ 存款'];
     const div=document.createElement('div');div.className='pi';div.id=`pi${i}`;
     const piSvg=catSvgColored(item.cat,color);
-    div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${item.name}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur==='USD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt">$${item.amt.toLocaleString()}</div>`;
+    div.innerHTML=`<div class="pi-icon" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px">${piSvg||'—'}</div><div class="pi-info"><div class="pi-name">${item.name}</div><div class="pi-row"><span class="pi-badge" id="pib${i}" style="background:${color}18;color:${color}">${item.cat}</span><button class="pi-cur${item.cur!=='TWD'?' usd':''}" id="picur${i}" onclick="toggleItemCur(${i})">${item.cur}</button><button class="pi-cat" onclick="toggleItemSel(${i})">改分類</button></div><select class="pi-select" id="pis${i}" style="display:none" onchange="applyItemChange(${i},this.value)">${Object.keys(CAT_DEFS).map(c=>`<option value="${c}"${c===item.cat?' selected':''}>${c}</option>`).join('')}</select></div><div class="pi-amt" id="piamt${i}">${piAmtHtml(item)}</div>`;
     list.appendChild(div);
   });
 }
 function toggleItemSel(i){const s=document.getElementById(`pis${i}`);s.style.display=s.style.display==='none'?'block':'none';}
-function toggleItemCur(i){
-  parsedItems[i].cur=parsedItems[i].cur==='TWD'?'USD':'TWD';
-  const b=document.getElementById(`picur${i}`);
-  if(b){b.textContent=parsedItems[i].cur;b.className='pi-cur'+(parsedItems[i].cur==='USD'?' usd':'');}
-  showToast(`切換為 ${parsedItems[i].cur}`);
-}
 async function applyItemChange(i,newCat){
   parsedItems[i].cat=newCat;
   const color=catColor(newCat); const cd=CAT_DEFS[newCat]||CAT_DEFS['現金 ／ 存款'];
@@ -2540,8 +2712,7 @@ async function saveRecord(){
     itemsToSave=parsedItems;
   }else{
     year=parseInt(document.getElementById('my').value); month=parseInt(document.getElementById('mm').value); day2=parseInt(document.getElementById('md').value)||localNow().d;
-    const fs=[{id:'m-cash',cat:'現金 ／ 存款',cur:'TWD',name:'現金存款'},{id:'m-tw',cat:'台股 ETF',cur:'TWD',name:'台股 ETF'},{id:'m-fund',cat:'基金',cur:'TWD',name:'基金'},{id:'m-us',cat:'美股 ETF',cur:'USD',name:'美股 ETF'},{id:'m-crypto',cat:'加密貨幣',cur:'USD',name:'加密貨幣'},{id:'m-debt',cat:'負債',cur:'TWD',name:'負債'}];
-    fs.forEach(f=>{const v=parseFloat(document.getElementById(f.id).value)||0;if(v>0)itemsToSave.push({name:f.name,amt:v,cat:f.cat,cur:f.cur});});
+    itemsToSave=readFormRows();
     if(!itemsToSave.length){showToast('請至少輸入一個項目','err');btn.disabled=false;btn.textContent='儲存記錄';return;}
   }
   if(!year||!month||year<2000||month<1||month>12){showToast('請填入正確年月','err');btn.disabled=false;btn.textContent='儲存記錄';return;}
@@ -2549,7 +2720,7 @@ async function saveRecord(){
     const{data:rec,error:re}=await db.from('monthly_records').upsert({year,month,day:day2,usd_rate:FX.USD,notes:document.getElementById('m-note')?.value||''},{onConflict:'year,month,day'}).select().single();
     if(re)throw re;
     await db.from('asset_items').delete().eq('record_id',rec.id);
-    const rows=itemsToSave.map((it,idx)=>({record_id:rec.id,name:it.name,category:it.cat,amount_original:it.amt,currency:it.cur,amount_twd:it.cur==='USD'?Math.round(it.amt*FX.USD):it.amt,sort_order:idx}));
+    const rows=itemsToSave.map((it,idx)=>({record_id:rec.id,name:it.name,category:it.cat,amount_original:it.amt,currency:it.cur,amount_twd:toTwd(it.amt,it.cur),sort_order:idx}));
     const{error:ie}=await db.from('asset_items').insert(rows);if(ie)throw ie;
     await addLog('新增',`${year}/${month}/${day2}（${rows.length}筆）`);
     closeSheet('addOv'); showToast(`✓ ${year}/${month}/${day2} 已儲存`);
@@ -2592,7 +2763,7 @@ async function saveInlineEdit(id){
   const cur=document.getElementById('ie-cur').value;
   const cat=document.getElementById('ie-cat').value;
   if(!name||!amt){showToast('請填入名稱和金額','err');return;}
-  const amtTwd=cur==='USD'?Math.round(amt*FX.USD):amt;
+  const amtTwd=toTwd(amt,cur);
   const{error}=await db.from('asset_items').update({name,category:cat,amount_original:amt,currency:cur,amount_twd:amtTwd}).eq('id',id);
   if(error){showToast('更新失敗','err');return;}
   await addLog('修改',`${name} → $${amt.toLocaleString()} ${cur}`);
@@ -2776,11 +2947,12 @@ function openAddSheet(){
   parsedItems=[]; document.getElementById('parsedSection').style.display='none';
   document.getElementById('pasteArea').value='';
   document.getElementById('periodBar').style.display='none';
-  openSheet('addOv'); switchAddTab(0,document.querySelector('.sheet-tab'));
+  resetForm();
+  openSheet('addOv'); switchAddTab(1,document.querySelector('.sheet-tab[data-tab="1"]'));
 }
 function switchAddTab(i,el){
   ['addTab0','addTab1'].forEach((id,j)=>{const t=document.getElementById(id);if(t)t.style.display=j===i?'block':'none';});
-  document.querySelectorAll('.sheet-tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.sheet-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===String(i)));
   addTabIdx=i;
 }
 function openSheet(id){ document.getElementById(id).classList.add('open'); }

@@ -1201,6 +1201,17 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 .gs-note { font-size:13px; line-height:1.55; color:var(--ink-2); margin:4px 2px 14px; }
 .gs-btn { width:100%; margin-top:4px; }
 @media (min-width: 768px) { .avatar-btn { display:none; } .page-back { display:none; } }
+
+/* V6：明細左右邊距一致（拿掉左側拖曳把手欄，改長按排序） (2026-12) */
+.asset-row, .sub-row {
+  grid-template-columns: 38px minmax(0,1fr) auto 12px;
+  column-gap: 12px; padding-left: 16px; padding-right: 16px;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.asset-row + .asset-row::before, .sub-row + .asset-row::before { left: 66px; right: 16px; }
+.asset-expand { width: 12px; }
+.asset-row.dragging, .sub-row.dragging { opacity: 1; background: var(--bg-card2); box-shadow: 0 6px 20px rgba(0,0,0,.14); transform: scale(1.015); z-index: 2; transition: transform .15s, box-shadow .15s; }
+.asset-row.drag-over, .sub-row.drag-over { box-shadow: 0 -2px 0 var(--blue) inset; }
 </style>
 </head>
 <body>
@@ -2189,9 +2200,8 @@ function renderDetailPage(){
     const pctS=totalA>0?(cur/totalA*100).toFixed(1):'0.0';
     const chgPct=prev>0?((chg/prev)*100).toFixed(1):null;
     const tr=document.createElement('div'); tr.className='asset-row expanded'; tr.id='cat_'+catName.replace(/[\s／]/g,'_');
-    tr.draggable=true; tr.dataset.cat=catName;
+    tr.draggable=!('ontouchstart' in window); tr.dataset.cat=catName;
     tr.innerHTML=`
-      <div class="drag-handle" title="拖拉排序">⠿</div>
       <div class="asset-icon" style="background:${color}18;box-shadow:0 1px 0 rgba(255,255,255,.6) inset"></div>
       <div class="asset-info">
         <div class="asset-name">${catName}</div>
@@ -2204,14 +2214,14 @@ function renderDetailPage(){
       <div class="asset-expand">›</div>`    // Inject SVG icon after creating element
     const iconEl = tr.querySelector('.asset-icon');
     if(iconEl){ iconEl.innerHTML = catSvgColored(catName, color); }
-    tr.addEventListener('click',()=>toggleCatRow(tr,subs,color));
+    tr.addEventListener('click',()=>{ if(tdState.justDragged) return; toggleCatRow(tr,subs,color); });
     tr.addEventListener('dragstart',onCatDragStart); tr.addEventListener('dragover',onCatDragOver); tr.addEventListener('drop',onCatDrop); tr.addEventListener('dragend',onDragEnd);
     al.appendChild(tr);
     subs.forEach((s,si)=>{
       const tr2=document.createElement('div'); tr2.className='sub-row'; tr2.id=`sub_${s.id}`;
-      tr2.draggable=true; tr2.dataset.id=s.id; tr2.dataset.cat=catName;
+      tr2.draggable=!('ontouchstart' in window); tr2.dataset.id=s.id; tr2.dataset.cat=catName;
       const orig=(s.currency&&s.currency!=='TWD')?'<span class="sub-orig">('+s.currency+' '+parseFloat(s.amount_original).toLocaleString()+')</span>':'';
-      tr2.innerHTML=`<div class="sub-drag">⠿</div><div class="sub-dot" style="background:${color}99"></div><div class="sub-name">${s.name}${orig}</div><div class="sub-val blurrable">${fmt(s.amount_twd)}</div>`;
+      tr2.innerHTML=`<div class="sub-dot" style="background:${color}99"></div><div class="sub-name">${s.name}${orig}</div><div class="sub-val blurrable">${fmt(s.amount_twd)}</div>`;
       tr2.addEventListener('dragstart',onSubDragStart); tr2.addEventListener('dragover',onSubDragOver); tr2.addEventListener('drop',onSubDrop); tr2.addEventListener('dragend',onDragEnd);
       al.appendChild(tr2);
     });
@@ -2490,44 +2500,63 @@ async function onSubDrop(e){
   e.preventDefault();const t=e.currentTarget;
   if(!dragSub||t===dragSub||t.dataset.cat!==dragSub.dataset.cat)return;
   const cat=dragSub.dataset.cat,fid=dragSub.dataset.id,tid=t.dataset.id;
-  const ord=subOrders[cat]||currentData.items.filter(i=>i.category===cat).map(i=>i.id);
+  const ord=(subOrders[cat]||currentData.items.filter(i=>i.category===cat).map(i=>i.id)).map(String);
   const fi=ord.indexOf(fid),ti=ord.indexOf(tid);if(fi<0||ti<0)return;
   ord.splice(fi,1);ord.splice(ti,0,fid);subOrders[cat]=ord;
-  currentData.items.forEach(it=>{if(it.category===cat)it.sort_order=ord.indexOf(it.id);});
+  currentData.items.forEach(it=>{if(it.category===cat)it.sort_order=ord.indexOf(String(it.id));});
   document.querySelectorAll('.sub-row.drag-over').forEach(r=>r.classList.remove('drag-over'));
   renderDetailPage();
   await Promise.all(ord.map((id,i)=>db.from('asset_items').update({sort_order:i}).eq('id',id)));
   showToast('✓ 子項目順序已儲存');
 }
+/* 長按列（約 0.35 秒）後拖曳排序；手指先移動就當作捲動，不會誤觸 */
+var tdState={row:null,isCat:false,timer:null,sx:0,sy:0,justDragged:false};
+function tdClear(){
+  if(tdState.timer){clearTimeout(tdState.timer);tdState.timer=null;}
+  document.querySelectorAll('.dragging,.drag-over').forEach(function(r){r.classList.remove('dragging');r.classList.remove('drag-over');});
+}
 function initTouchDrag(){
-  let ti=null,tc_=false;
-  const getRow=el=>el.closest('.asset-row,.sub-row');
-  document.querySelectorAll('.drag-handle,.sub-drag').forEach(h=>{
-    h.addEventListener('touchstart',e=>{const r=getRow(h);if(!r)return;tc_=r.classList.contains('asset-row');ti=r;ti.classList.add('dragging');e.preventDefault();},{passive:false});
+  document.querySelectorAll('#assetList .asset-row,#assetList .sub-row').forEach(function(r){
+    r.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1)return;
+      tdClear(); tdState.row=null;
+      tdState.sx=e.touches[0].clientX; tdState.sy=e.touches[0].clientY;
+      tdState.timer=setTimeout(function(){
+        tdState.timer=null; tdState.row=r; tdState.isCat=r.classList.contains('asset-row'); r.classList.add('dragging');
+      },350);
+    },{passive:true});
   });
-  document.addEventListener('touchmove',e=>{
-    if(!ti)return;e.preventDefault();
-    const pt=e.touches[0],el=document.elementFromPoint(pt.clientX,pt.clientY);
-    if(!el)return;const t=getRow(el);if(!t||t===ti)return;
-    if(tc_&&t.classList.contains('asset-row')){document.querySelectorAll('.asset-row.drag-over').forEach(r=>r.classList.remove('drag-over'));t.classList.add('drag-over');}
-    else if(!tc_&&t.classList.contains('sub-row')&&t.dataset.cat===ti.dataset.cat){document.querySelectorAll('.sub-row.drag-over').forEach(r=>r.classList.remove('drag-over'));t.classList.add('drag-over');}
-  },{passive:false});
-  document.addEventListener('touchend',async e=>{
-    if(!ti)return;
-    const dt=document.querySelector('.asset-row.drag-over,.sub-row.drag-over');
-    if(dt){
-      if(tc_){
-        const fc=ti.dataset.cat,ttc=dt.dataset.cat;
-        const fi=catOrder.indexOf(fc),tii=catOrder.indexOf(ttc);
-        if(fi>=0&&tii>=0){catOrder.splice(fi,1);catOrder.splice(tii,0,fc);renderDetailPage();await saveCatOrder();showToast('✓ 類別順序已儲存');}
-      }else{
-        const cat=ti.dataset.cat,fid=ti.dataset.id,tid_=dt.dataset.id;
-        const ord=subOrders[cat]||currentData.items.filter(i=>i.category===cat).map(i=>i.id);
-        const fi=ord.indexOf(fid),tii=ord.indexOf(tid_);
-        if(fi>=0&&tii>=0){ord.splice(fi,1);ord.splice(tii,0,fid);subOrders[cat]=ord;currentData.items.forEach(it=>{if(it.category===cat)it.sort_order=ord.indexOf(it.id);});renderDetailPage();await Promise.all(ord.map((id,i)=>db.from('asset_items').update({sort_order:i}).eq('id',id)));showToast('✓ 子項目順序已儲存');}
-      }
+  if(window.__tdBound)return; window.__tdBound=true;
+  document.addEventListener('touchmove',function(e){
+    var pt=e.touches[0];
+    if(tdState.timer){
+      if(Math.abs(pt.clientX-tdState.sx)>8||Math.abs(pt.clientY-tdState.sy)>8){clearTimeout(tdState.timer);tdState.timer=null;}
+      return;
     }
-    document.querySelectorAll('.dragging,.drag-over').forEach(r=>{r.classList.remove('dragging');r.classList.remove('drag-over');});ti=null;tc_=false;
+    var ti=tdState.row; if(!ti)return; e.preventDefault();
+    var el=document.elementFromPoint(pt.clientX,pt.clientY); if(!el)return;
+    var t=el.closest('.asset-row,.sub-row'); if(!t||t===ti)return;
+    if(tdState.isCat&&t.classList.contains('asset-row')){document.querySelectorAll('.asset-row.drag-over').forEach(function(x){x.classList.remove('drag-over');});t.classList.add('drag-over');}
+    else if(!tdState.isCat&&t.classList.contains('sub-row')&&t.dataset.cat===ti.dataset.cat){document.querySelectorAll('.sub-row.drag-over').forEach(function(x){x.classList.remove('drag-over');});t.classList.add('drag-over');}
+  },{passive:false});
+  document.addEventListener('touchcancel',function(){tdClear();tdState.row=null;});
+  document.addEventListener('touchend',async function(){
+    var ti=tdState.row;
+    if(tdState.timer){clearTimeout(tdState.timer);tdState.timer=null;}
+    if(!ti)return;
+    tdState.row=null; tdState.justDragged=true; setTimeout(function(){tdState.justDragged=false;},400);
+    var dt=document.querySelector('.asset-row.drag-over,.sub-row.drag-over');
+    tdClear();
+    if(!dt)return;
+    if(tdState.isCat){
+      var fc=ti.dataset.cat,ttc=dt.dataset.cat,fi=catOrder.indexOf(fc),tii=catOrder.indexOf(ttc);
+      if(fi>=0&&tii>=0){catOrder.splice(fi,1);catOrder.splice(tii,0,fc);renderDetailPage();await saveCatOrder();showToast('✓ 類別順序已儲存');}
+    }else{
+      var cat=ti.dataset.cat,fid=ti.dataset.id,tid_=dt.dataset.id;
+      var ord=(subOrders[cat]||currentData.items.filter(function(i){return i.category===cat;}).map(function(i){return i.id;})).map(String);
+      var f2=ord.indexOf(fid),t2=ord.indexOf(tid_);
+      if(f2>=0&&t2>=0){ord.splice(f2,1);ord.splice(t2,0,fid);subOrders[cat]=ord;currentData.items.forEach(function(it){if(it.category===cat)it.sort_order=ord.indexOf(String(it.id));});renderDetailPage();await Promise.all(ord.map(function(id,i){return db.from('asset_items').update({sort_order:i}).eq('id',id);}));showToast('✓ 子項目順序已儲存');}
+    }
   });
 }
 

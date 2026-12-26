@@ -1223,6 +1223,9 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
 .auth-btn { margin-top:4px; font:inherit; font-size:16px; font-weight:600; padding:13px; border:none; border-radius:var(--r-md); background:var(--ink); color:var(--bg); }
 .auth-btn:disabled { opacity:.5; }
 .auth-link { margin-top:14px; background:none; border:none; font:inherit; font-size:13px; color:var(--ink-3); text-decoration:underline; }
+.auth-form { display:flex; flex-direction:column; gap:10px; text-align:left; }
+.auth-note { font-size:13px; color:var(--ink-3); line-height:1.5; margin:0 0 2px; }
+.login-ok { font-size:13px; color:var(--green); margin-top:10px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -1238,6 +1241,22 @@ input[type=range]::-webkit-slider-thumb { background: var(--bg-card); box-shadow
       <input class="auth-input" id="authPass" type="password" autocomplete="current-password" placeholder="密碼" required>
       <button class="auth-btn" id="authBtn" type="submit">登入</button>
       <div class="login-err" id="authErr"></div>
+      <button type="button" class="auth-link" style="margin-top:0" onclick="showLogin('forgot')">忘記密碼？</button>
+    </form>
+    <form id="forgotBox" class="auth-form" style="display:none" onsubmit="doSendReset(event)" autocomplete="on">
+      <p class="auth-note">輸入登入用的信箱，我們會寄一封重設密碼的信給你。點信裡的連結，就能設定新密碼。</p>
+      <input class="auth-input" id="forgotEmail" type="email" inputmode="email" autocomplete="username" placeholder="信箱" required>
+      <button class="auth-btn" id="forgotBtn" type="submit">寄重設信</button>
+      <div class="login-err" id="forgotErr"></div>
+      <div class="login-ok" id="forgotOk"></div>
+      <button type="button" class="auth-link" style="margin-top:0" onclick="showLogin('password')">回到登入</button>
+    </form>
+    <form id="newPassBox" class="auth-form" style="display:none" onsubmit="doSetNewPass(event)" autocomplete="on">
+      <input type="email" id="newPassUser" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true">
+      <input class="auth-input" id="newPass1" type="password" autocomplete="new-password" placeholder="新密碼（至少 8 個字）" minlength="8" required>
+      <input class="auth-input" id="newPass2" type="password" autocomplete="new-password" placeholder="再輸入一次新密碼" minlength="8" required>
+      <button class="auth-btn" id="newPassBtn" type="submit">設定新密碼</button>
+      <div class="login-err" id="newPassErr"></div>
     </form>
     <div id="pinBox" style="display:none">
     <div class="pin-dots">
@@ -1854,7 +1873,8 @@ const BUILTIN = [
 
 const FX = { TWD:1, USD:32, JPY:0.21, EUR:35 };
 const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+// flowType implicit：重設信的連結可以在任何瀏覽器打開（例如從主畫面 App 寄信、在 Safari 點連結）
+const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, flowType:'implicit' } });
 function escHtml(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 /* ════════════════════════════════
@@ -1931,18 +1951,97 @@ function enterApp(){
   const ls=document.getElementById('loginScreen'); ls.style.opacity='0'; ls.style.pointerEvents='none';
   setTimeout(()=>{ ls.style.display='none'; if(!appStarted){ appStarted=true; initApp(); } },400);
 }
+const LOGIN_SUBS={ pin:'輸入 PIN 碼繼續', password:'用你的信箱登入', forgot:'重設密碼', newpass:'設定新密碼' };
 function showLogin(mode){
   const ls=document.getElementById('loginScreen'); ls.style.display='flex'; ls.style.opacity='1'; ls.style.pointerEvents='';
-  const isPin=mode==='pin';
-  document.getElementById('authBox').style.display=isPin?'none':'flex';
-  document.getElementById('pinBox').style.display=isPin?'':'none';
-  document.getElementById('loginSub').textContent=isPin?'輸入 PIN 碼繼續':'用你的信箱登入';
+  document.getElementById('authBox').style.display=mode==='password'?'flex':'none';
+  document.getElementById('pinBox').style.display=mode==='pin'?'':'none';
+  document.getElementById('forgotBox').style.display=mode==='forgot'?'flex':'none';
+  document.getElementById('newPassBox').style.display=mode==='newpass'?'flex':'none';
+  document.getElementById('loginSub').textContent=LOGIN_SUBS[mode]||LOGIN_SUBS.password;
+  if(mode==='forgot'){
+    const fe=document.getElementById('forgotEmail'), ae=document.getElementById('authEmail');
+    if(!fe.value && ae.value) fe.value=ae.value.trim();
+    document.getElementById('forgotErr').textContent=''; document.getElementById('forgotOk').textContent='';
+  }
+}
+/* 重設信的連結回到 Nexo 時，網址後面會帶 #access_token=…&type=recovery（或失效時帶 #error=…） */
+function readAuthHash(){
+  const h=(location.hash||'').replace(/^#/,'');
+  if(!h || !/(access_token|error)=/.test(h)) return null;
+  const p=new URLSearchParams(h);
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  if(p.get('error')||p.get('error_code')) return { error:p.get('error_code')||p.get('error') };
+  if(p.get('access_token')&&p.get('refresh_token')) return { type:p.get('type'), access_token:p.get('access_token'), refresh_token:p.get('refresh_token') };
+  return null;
+}
+function resetRedirectUrl(){
+  return location.origin + location.pathname.replace(/index\.html$/,'');
 }
 async function bootAuth(){
+  const link=readAuthHash();
+  if(link && link.error){
+    showLogin('password');
+    document.getElementById('authErr').textContent='這個重設連結已經失效或用過了，請再按一次「忘記密碼？」寄新的信';
+    return;
+  }
+  if(link && link.access_token){
+    let ok=false;
+    try{ const r=await db.auth.setSession({ access_token:link.access_token, refresh_token:link.refresh_token }); ok=!r.error; }catch(e){}
+    if(!ok){ showLogin('password'); document.getElementById('authErr').textContent='這個重設連結無法使用，請再按一次「忘記密碼？」寄新的信'; return; }
+    if(link.type==='recovery'){ startNewPass(); return; }
+    enterApp(); return;
+  }
   let session=null;
   try{ const r=await db.auth.getSession(); session=r.data&&r.data.session; }catch(e){}
   if(!session){ showLogin('password'); return; }
   if(getPin()) showLogin('pin'); else enterApp();
+}
+let inRecovery=false;
+async function startNewPass(){
+  inRecovery=true;
+  try{ const u=await db.auth.getUser(); const em=u.data&&u.data.user&&u.data.user.email; if(em) document.getElementById('newPassUser').value=em; }catch(e){}
+  showLogin('newpass');
+}
+async function doSendReset(e){
+  if(e)e.preventDefault();
+  const email=document.getElementById('forgotEmail').value.trim();
+  const err=document.getElementById('forgotErr'), ok=document.getElementById('forgotOk'), btn=document.getElementById('forgotBtn');
+  err.textContent=''; ok.textContent='';
+  if(!email){ err.textContent='請輸入信箱'; return; }
+  btn.disabled=true; btn.textContent='寄送中…';
+  let error=null;
+  try{ const r=await db.auth.resetPasswordForEmail(email,{ redirectTo:resetRedirectUrl() }); error=r.error; }catch(ex){ error=ex; }
+  btn.disabled=false; btn.textContent='寄重設信';
+  if(error){
+    const m=String(error.message||''), st=error.status;
+    err.textContent=(st===429||/rate limit|seconds/i.test(m))?'寄信太頻繁了，請過一陣子再試':'寄信失敗，請稍後再試';
+    return;
+  }
+  ok.textContent='如果這個信箱有 Nexo 帳號，重設信已經寄出。請到信箱點「重設密碼」的連結（可能會用 Safari 打開，也請看一下垃圾信件匣）。';
+}
+async function doSetNewPass(e){
+  if(e)e.preventDefault();
+  const p1=document.getElementById('newPass1'), p2=document.getElementById('newPass2');
+  const err=document.getElementById('newPassErr'), btn=document.getElementById('newPassBtn');
+  err.textContent='';
+  if(p1.value.length<8){ err.textContent='新密碼至少要 8 個字'; return; }
+  if(p1.value!==p2.value){ err.textContent='兩次輸入的密碼不一樣'; return; }
+  btn.disabled=true; btn.textContent='設定中…';
+  let error=null;
+  try{ const r=await db.auth.updateUser({ password:p1.value }); error=r.error; }catch(ex){ error=ex; }
+  btn.disabled=false; btn.textContent='設定新密碼';
+  if(error){
+    const code=String(error.code||''), m=String(error.message||'');
+    if(code==='same_password'||/different from the old/i.test(m)) err.textContent='新密碼不能跟舊密碼一樣';
+    else if(code==='weak_password'||/weak|at least|characters/i.test(m)) err.textContent='密碼太短或太簡單，請換一個';
+    else if(/session|jwt|expired/i.test(m)) err.textContent='重設連結已過期，請回登入畫面再按一次「忘記密碼？」';
+    else err.textContent='設定失敗，請稍後再試';
+    return;
+  }
+  p1.value=''; p2.value=''; inRecovery=false;
+  enterApp();
+  setTimeout(function(){ showToast('✓ 新密碼設好了，下次登入請用新密碼'); },500);
 }
 async function doSignIn(e){
   if(e)e.preventDefault();
@@ -1976,6 +2075,7 @@ function setQuickPin(){
 }
 function updPinLabel(){ const el=document.getElementById('pinState'); if(el)el.textContent=getPin()?'已開啟':'未開啟'; }
 db.auth.onAuthStateChange(function(ev,session){
+  if(ev==='PASSWORD_RECOVERY' && !inRecovery){ startNewPass(); return; }
   if(ev==='SIGNED_OUT' && appStarted){ location.reload(); }
 });
 
